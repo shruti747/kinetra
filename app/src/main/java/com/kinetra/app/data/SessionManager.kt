@@ -192,6 +192,17 @@ object SessionManager {
     }
 
     /**
+     * Marks this device's session as authenticated using cached profile data when offline continuity is needed.
+     */
+    fun setAuthenticatedOffline(user: UserProfile, token: String) {
+        cachedToken = token
+        cachedUserId = user.id
+        _currentUser.value = user
+        UserSession.syncFromSessionManager(user)
+        _authState.value = AuthSessionState.Authenticated(user, token)
+    }
+
+    /**
      * Updates cached profile fields for the currently authenticated user without changing the token.
      */
     fun updateCachedProfile(context: Context?, user: UserProfile) {

@@ -785,7 +785,7 @@ fun ProgressTrack(
     modifier: Modifier = Modifier,
     height: Dp = 7.dp,
     trackColor: Color = SurfaceDark,
-    fillBrush: Brush = BrushElectricBlue,
+    fillBrush: Brush = BrushMaroon,
     shape: Shape = RoundedCornerShape(4.dp)
 ) {
     val animatedProgress by animateFloatAsState(

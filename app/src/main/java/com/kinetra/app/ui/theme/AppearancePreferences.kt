@@ -47,8 +47,8 @@ enum class AccentPalette(
         previewSwatches = listOf(Color(0xFF800020), Color(0xFF0A0A0A), Color(0xFF9E1B3B))
     ),
     OBSIDIAN_CRIMSON(
-        displayName = "Obsidian Graphite",
-        tagline = "Monochrome charcoal & subtle maroon",
+        displayName = "Obsidian Maroon",
+        tagline = "Monochrome charcoal & deep maroon",
         primaryLight = Color(0xFF171717),
         secondaryLight = Color(0xFF800020),
         primaryDark = Color(0xFF800020),
@@ -59,31 +59,18 @@ enum class AccentPalette(
         tintContainerDark = Color(0xFF221C1D),
         previewSwatches = listOf(Color(0xFF171717), Color(0xFF800020), Color(0xFF777777))
     ),
-    FOREST_ENDURANCE(
-        displayName = "Forest Endurance",
-        tagline = "Deep athletic pine & muted sage",
-        primaryLight = Color(0xFF1B5E3F),
-        secondaryLight = Color(0xFF267852),
-        primaryDark = Color(0xFF1F6E4A),
-        secondaryDark = Color(0xFF4CA87C),
+    DEEP_WINE(
+        displayName = "Deep Wine",
+        tagline = "Rich burgundy & warm maroon",
+        primaryLight = Color(0xFF5E0017),
+        secondaryLight = Color(0xFF800020),
+        primaryDark = Color(0xFF800020),
+        secondaryDark = Color(0xFFD65A75),
         onPrimaryLight = Color(0xFFFFFFFF),
         onPrimaryDark = Color(0xFFFFFFFF),
-        tintContainerLight = Color(0xFFECF4F0),
-        tintContainerDark = Color(0xFF12261D),
-        previewSwatches = listOf(Color(0xFF1B5E3F), Color(0xFF267852), Color(0xFF4CA87C))
-    ),
-    WARM_BRONZE(
-        displayName = "Athletic Bronze",
-        tagline = "Warm bronze & refined terracotta",
-        primaryLight = Color(0xFF8A4B1C),
-        secondaryLight = Color(0xFFA85F27),
-        primaryDark = Color(0xFF945120),
-        secondaryDark = Color(0xFFD98B52),
-        onPrimaryLight = Color(0xFFFFFFFF),
-        onPrimaryDark = Color(0xFFFFFFFF),
-        tintContainerLight = Color(0xFFF7F0E9),
-        tintContainerDark = Color(0xFF261A10),
-        previewSwatches = listOf(Color(0xFF8A4B1C), Color(0xFFA85F27), Color(0xFFD98B52))
+        tintContainerLight = Color(0xFFF6ECEE),
+        tintContainerDark = Color(0xFF261016),
+        previewSwatches = listOf(Color(0xFF5E0017), Color(0xFF800020), Color(0xFF0A0A0A))
     )
 }
 

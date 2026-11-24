@@ -238,8 +238,10 @@ val PureDark = KinetraBlack
 // DYNAMIC SEMANTIC DESIGN TOKENS
 // ==========================================
 val BackgroundDark: Color get() = KinetraDynamicTokens.colors.background
-val GlowBlue: Color get() = KinetraDynamicTokens.colors.cardBorderBright.copy(alpha = 0.35f)
-val GlowBlueBright: Color get() = KinetraDynamicTokens.colors.accentText
+val GlowMaroon: Color get() = KinetraDynamicTokens.colors.cardBorderBright.copy(alpha = 0.35f)
+val GlowMaroonBright: Color get() = KinetraDynamicTokens.colors.accentText
+val GlowBlue: Color get() = GlowMaroon
+val GlowBlueBright: Color get() = GlowMaroonBright
 val TextWhite: Color get() = KinetraDynamicTokens.colors.textPrimary
 val TextGray: Color get() = KinetraDynamicTokens.colors.textGray
 val ButtonBackground: Color get() = KinetraDynamicTokens.colors.buttonBackground
@@ -261,18 +263,20 @@ val NavigationBarBg: Color get() = KinetraDynamicTokens.colors.navigationBarBg
 val CardBorder: Color get() = KinetraDynamicTokens.colors.cardBorder
 val CardBorderSubtle: Color get() = KinetraDynamicTokens.colors.cardBorderSubtle
 val CardBorderBright: Color get() = KinetraDynamicTokens.colors.cardBorderBright
-val CardBorderCyan: Color get() = KinetraDynamicTokens.colors.cardBorderCyan
+val CardBorderAccent: Color get() = KinetraDynamicTokens.colors.cardBorderBright
+val CardBorderCyan: Color get() = CardBorderAccent
 
-// Dynamic Brand Accent Tokens (mapped to KINETRA Maroon palette)
-val ElectricCyan: Color get() = KinetraDynamicTokens.colors.accentText
-val ElectricCyanDark: Color get() = KinetraDynamicTokens.colors.accentPrimary
-val ElectricCyanGlow: Color get() = KinetraDynamicTokens.colors.accentText
-val ElectricBlue: Color get() = KinetraDynamicTokens.colors.accentPrimary
-val ElectricBlueLight: Color get() = KinetraDynamicTokens.colors.accentGlow
-
-// Clean Semantic Aliases
+// Clean Semantic Brand Tokens (Official KINETRA Deep Maroon)
 val BrandPrimary: Color get() = KinetraDynamicTokens.colors.accentPrimary
 val BrandAccentText: Color get() = KinetraDynamicTokens.colors.accentText
+val BrandAccentGlow: Color get() = KinetraDynamicTokens.colors.accentGlow
+
+// Legacy Aliases for backwards compatibility
+val ElectricCyan: Color get() = BrandAccentText
+val ElectricCyanDark: Color get() = BrandPrimary
+val ElectricCyanGlow: Color get() = BrandAccentText
+val ElectricBlue: Color get() = BrandPrimary
+val ElectricBlueLight: Color get() = BrandAccentGlow
 
 // Athletic Semantic Status Accents
 val AthleticGreen: Color get() = KinetraDynamicTokens.colors.athleticGreen
@@ -287,8 +291,8 @@ val TextMuted: Color get() = KinetraDynamicTokens.colors.textMuted
 val TextDim: Color get() = KinetraDynamicTokens.colors.textDim
 val TextSecondary: Color get() = KinetraDynamicTokens.colors.textSecondary
 
-// Brand Gradients (Maroon-first, zero blue/cyan)
-val BrushElectricBlue: Brush
+// Official KINETRA Brand Gradients (Deep Maroon, zero blue/cyan)
+val BrushMaroon: Brush
     get() = Brush.horizontalGradient(
         colors = listOf(
             KinetraDynamicTokens.colors.accentPrimary,
@@ -296,13 +300,16 @@ val BrushElectricBlue: Brush
         )
     )
 
-val BrushCyanToGreen: Brush
+val BrushMaroonGradient: Brush
     get() = Brush.horizontalGradient(
         colors = listOf(
             KinetraDynamicTokens.colors.accentPrimary,
             KinetraDynamicTokens.colors.accentSecondary
         )
     )
+
+val BrushElectricBlue: Brush get() = BrushMaroon
+val BrushCyanToGreen: Brush get() = BrushMaroonGradient
 
 val BrushFlame: Brush
     get() = Brush.horizontalGradient(
