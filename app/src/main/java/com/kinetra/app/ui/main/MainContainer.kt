@@ -4,18 +4,13 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsRun
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.DirectionsRun
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -73,8 +68,9 @@ private fun Screen.isAuthScreen(): Boolean =
 
 enum class BottomTab(val title: String) {
     HOME("Home"),
-    DISCOVER("Discover"),
-    TRACK("Track"),
+    HISTORY("History"),
+    GOALS("Goals"),
+    EVENTS("Events"),
     PROFILE("Profile")
 }
 
@@ -358,7 +354,8 @@ fun MainContainer() {
                         onBack = { navigateBack() }
                     )
                     is Screen.MyGoals -> MyGoalsScreen(
-                        onBack = { navigateBack() }
+                        onBack = { navigateBack() },
+                        onViewChallengesClick = { navigateTo(Screen.Challenges) }
                     )
                     is Screen.Challenges -> ChallengesScreen(
                         onBack = { navigateBack() }
@@ -382,8 +379,9 @@ fun MainContainer() {
                                             val isSelected = selectedTab == tab
                                             val iconVector: ImageVector = when (tab) {
                                                 BottomTab.HOME -> if (isSelected) Icons.Filled.Home else Icons.Outlined.Home
-                                                BottomTab.DISCOVER -> if (isSelected) Icons.Filled.Explore else Icons.Outlined.Explore
-                                                BottomTab.TRACK -> if (isSelected) Icons.Filled.DirectionsRun else Icons.Outlined.DirectionsRun
+                                                BottomTab.HISTORY -> if (isSelected) Icons.Filled.History else Icons.Outlined.History
+                                                BottomTab.GOALS -> if (isSelected) Icons.Filled.EmojiEvents else Icons.Outlined.EmojiEvents
+                                                BottomTab.EVENTS -> if (isSelected) Icons.Filled.CalendarMonth else Icons.Outlined.CalendarMonth
                                                 BottomTab.PROFILE -> if (isSelected) Icons.Filled.Person else Icons.Outlined.Person
                                             }
                                             NavigationBarItem(
@@ -404,45 +402,58 @@ fun MainContainer() {
                                                     )
                                                 },
                                                 colors = NavigationBarItemDefaults.colors(
-                                                    selectedIconColor = BrandAccentText,
-                                                    selectedTextColor = BrandAccentText,
-                                                    unselectedIconColor = TextGray,
-                                                    unselectedTextColor = TextGray,
-                                                    indicatorColor = AccentTintSurface
+                                                    selectedIconColor = KinetraBurgundy,
+                                                    selectedTextColor = KinetraBurgundy,
+                                                    unselectedIconColor = KinetraTextMuted,
+                                                    unselectedTextColor = KinetraTextMuted,
+                                                    indicatorColor = if (KinetraTheme.colors.isDark) Color(0xFF26000D) else Color(0xFFFFF0F4)
                                                 )
                                             )
                                         }
                                     }
                                 }
                             },
-                            containerColor = BackgroundDark
+                            containerColor = if (KinetraTheme.colors.isDark) Color(0xFF0F1015) else KinetraBlushWhite
                         ) { innerPadding ->
                             Box(modifier = Modifier.padding(innerPadding)) {
                                 when (selectedTab) {
                                     BottomTab.HOME -> HomeScreen(
                                         viewModel = homeViewModel,
-                                        onStartRunClick = { navigateTo(Screen.LiveTracking) },
+                                        onStartActivityClick = { activity ->
+                                            liveTrackingViewModel.setActivity(activity)
+                                            navigateTo(Screen.LiveTracking)
+                                        },
+                                        onStartRunClick = {
+                                            liveTrackingViewModel.setActivity(com.kinetra.app.tracking.model.ActivityType.RUNNING)
+                                            navigateTo(Screen.LiveTracking)
+                                        },
                                         onRaceDetailsClick = { navigateTo(Screen.RaceDay) },
                                         onAiIntelligenceClick = { navigateTo(Screen.AiIntelligence) },
                                         onNotificationsClick = { navigateTo(Screen.Notifications) },
                                         unreadNotificationsCount = notificationsViewModel.uiState.collectAsState().value.unreadCount,
                                         onMenuClick = { coroutineScope.launch { drawerState.open() } }
                                     )
-                                    BottomTab.DISCOVER -> DiscoverScreen(
+                                    BottomTab.HISTORY -> WorkoutHistoryScreen(
+                                        onBack = { navigateToTab(BottomTab.HOME) }
+                                    )
+                                    BottomTab.GOALS -> MyGoalsScreen(
+                                        onBack = { navigateToTab(BottomTab.HOME) },
+                                        onViewChallengesClick = { navigateTo(Screen.Challenges) }
+                                    )
+                                    BottomTab.EVENTS -> DiscoverScreen(
                                         viewModel = discoverViewModel,
                                         onEventClick = { navigateTo(Screen.RaceDay) }
                                     )
-                                    BottomTab.TRACK -> TrackScreen(
-                                        viewModel = trackViewModel,
-                                        onViewAnalysis = { navigateTo(Screen.AiIntelligence) }
-                                    )
                                     BottomTab.PROFILE -> ProfileScreen(
                                         viewModel = profileViewModel,
-                                        onHistoryClick = { navigateTo(Screen.RaceLog) },
+                                        onHistoryClick = { navigateToTab(BottomTab.HISTORY) },
                                         onSettingsClick = { navigateTo(Screen.Settings) },
                                         onOrganizerClick = { navigateTo(Screen.OrganizerDashboard) },
                                         onNotificationsClick = { navigateTo(Screen.Notifications) },
-                                        onEditProfileClick = { navigateTo(Screen.EditProfile) }
+                                        onEditProfileClick = { navigateTo(Screen.EditProfile) },
+                                        onGoalsClick = { navigateToTab(BottomTab.GOALS) },
+                                        onAchievementsClick = { navigateTo(Screen.Achievements) },
+                                        onSignOutClick = { performLogout() }
                                     )
                                 }
                             }

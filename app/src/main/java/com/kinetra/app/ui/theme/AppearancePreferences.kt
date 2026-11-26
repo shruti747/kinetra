@@ -34,43 +34,43 @@ enum class AccentPalette(
     val previewSwatches: List<Color>
 ) {
     KINETRA_MAROON(
-        displayName = "KINETRA Maroon",
-        tagline = "Official deep maroon & obsidian",
-        primaryLight = Color(0xFF800020),
-        secondaryLight = Color(0xFF9E1B3B),
-        primaryDark = Color(0xFF800020),
+        displayName = "KINETRA Burgundy",
+        tagline = "Official deep wine & blush",
+        primaryLight = Color(0xFF85002B),
+        secondaryLight = Color(0xFF26000D),
+        primaryDark = Color(0xFF85002B),
         secondaryDark = Color(0xFFD65A75),
         onPrimaryLight = Color(0xFFFFFFFF),
         onPrimaryDark = Color(0xFFFFFFFF),
-        tintContainerLight = Color(0xFFF6ECEE),
-        tintContainerDark = Color(0xFF261016),
-        previewSwatches = listOf(Color(0xFF800020), Color(0xFF0A0A0A), Color(0xFF9E1B3B))
+        tintContainerLight = Color(0xFFFFF0F4),
+        tintContainerDark = Color(0xFF26000D),
+        previewSwatches = listOf(Color(0xFF85002B), Color(0xFF26000D), Color(0xFFFFF8FA))
     ),
     OBSIDIAN_CRIMSON(
-        displayName = "Obsidian Maroon",
-        tagline = "Monochrome charcoal & deep maroon",
-        primaryLight = Color(0xFF171717),
-        secondaryLight = Color(0xFF800020),
-        primaryDark = Color(0xFF800020),
+        displayName = "Obsidian Burgundy",
+        tagline = "Charcoal & deep burgundy",
+        primaryLight = Color(0xFF1C1E26),
+        secondaryLight = Color(0xFF85002B),
+        primaryDark = Color(0xFF85002B),
         secondaryDark = Color(0xFFE07A90),
         onPrimaryLight = Color(0xFFFFFFFF),
         onPrimaryDark = Color(0xFFFFFFFF),
-        tintContainerLight = Color(0xFFF0EDEE),
+        tintContainerLight = Color(0xFFFFF0F4),
         tintContainerDark = Color(0xFF221C1D),
-        previewSwatches = listOf(Color(0xFF171717), Color(0xFF800020), Color(0xFF777777))
+        previewSwatches = listOf(Color(0xFF1C1E26), Color(0xFF85002B), Color(0xFF777777))
     ),
     DEEP_WINE(
         displayName = "Deep Wine",
-        tagline = "Rich burgundy & warm maroon",
-        primaryLight = Color(0xFF5E0017),
-        secondaryLight = Color(0xFF800020),
-        primaryDark = Color(0xFF800020),
+        tagline = "Rich burgundy & near-black maroon",
+        primaryLight = Color(0xFF26000D),
+        secondaryLight = Color(0xFF85002B),
+        primaryDark = Color(0xFF85002B),
         secondaryDark = Color(0xFFD65A75),
         onPrimaryLight = Color(0xFFFFFFFF),
         onPrimaryDark = Color(0xFFFFFFFF),
-        tintContainerLight = Color(0xFFF6ECEE),
-        tintContainerDark = Color(0xFF261016),
-        previewSwatches = listOf(Color(0xFF5E0017), Color(0xFF800020), Color(0xFF0A0A0A))
+        tintContainerLight = Color(0xFFFFF0F4),
+        tintContainerDark = Color(0xFF26000D),
+        previewSwatches = listOf(Color(0xFF26000D), Color(0xFF85002B), Color(0xFF0F1015))
     )
 }
 

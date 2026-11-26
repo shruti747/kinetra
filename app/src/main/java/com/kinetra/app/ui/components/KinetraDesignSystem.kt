@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,23 +19,28 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -808,5 +814,958 @@ fun ProgressTrack(
                 .clip(shape)
                 .background(fillBrush)
         )
+    }
+}
+
+// ==========================================
+// 9. 10-SCREEN REFERENCE DESIGN SYSTEM SPEC
+// ==========================================
+
+/**
+ * Screen 2 / All Screens — Full-width primary burgundy (#85002B) button.
+ */
+@Composable
+fun KinetraBurgundyButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isLoading: Boolean = false,
+    height: Dp = 50.dp,
+    shape: Shape = RoundedCornerShape(12.dp)
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled && !isLoading,
+        modifier = modifier.height(height),
+        shape = shape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = KinetraBurgundy,
+            contentColor = Color.White,
+            disabledContainerColor = KinetraBurgundy.copy(alpha = 0.5f),
+            disabledContentColor = Color.White.copy(alpha = 0.7f)
+        )
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                color = Color.White,
+                strokeWidth = 2.dp
+            )
+        } else {
+            Text(
+                text = text,
+                color = Color.White,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+/**
+ * Screen 2 — Google / Apple social sign-in pill buttons.
+ */
+@Composable
+fun KinetraSocialPillButton(
+    onClick: () -> Unit,
+    isGoogle: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (KinetraTheme.colors.isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (KinetraTheme.colors.isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(12.dp)
+            )
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        if (isGoogle) {
+            Text(
+                text = "G",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Black,
+                color = if (KinetraTheme.colors.isDark) Color.White else KinetraTextBlack
+            )
+        } else {
+            // Apple logo character or stylized icon
+            Text(
+                text = "",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (KinetraTheme.colors.isDark) Color.White else KinetraTextBlack
+            )
+        }
+    }
+}
+
+/**
+ * Screen 3 & 10 — Burgundy "Total Distance" card with interactive bar chart.
+ */
+@Composable
+fun TotalDistanceCard(
+    distanceKm: String = "12.5",
+    trendText: String = "+12%",
+    modifier: Modifier = Modifier,
+    barHeights: List<Float> = listOf(0.40f, 0.65f, 0.50f, 0.82f, 0.95f, 0.70f)
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.horizontalGradient(
+                    colors = listOf(
+                        KinetraBurgundy,
+                        Color(0xFF5E0017)
+                    )
+                )
+            )
+            .padding(horizontal = 22.dp, vertical = 20.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "Total Distance",
+                    color = Color.White.copy(alpha = 0.90f),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = distanceKm,
+                        color = Color.White,
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "km",
+                        color = Color.White.copy(alpha = 0.90f),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50.dp))
+                        .background(Color.White.copy(alpha = 0.22f))
+                        .padding(horizontal = 9.dp, vertical = 3.dp)
+                ) {
+                    Text(
+                        text = trendText,
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            // Right side: Vertical Bar Chart
+            Canvas(
+                modifier = Modifier
+                    .width(96.dp)
+                    .height(64.dp)
+            ) {
+                val barCount = barHeights.size
+                val barWidth = 8.dp.toPx()
+                val totalBarsWidth = barCount * barWidth
+                val spacing = (size.width - totalBarsWidth) / (barCount - 1).coerceAtLeast(1)
+
+                barHeights.forEachIndexed { index, fraction ->
+                    val x = index * (barWidth + spacing)
+                    val barHeight = size.height * fraction.coerceIn(0.15f, 1f)
+                    val y = size.height - barHeight
+
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.40f + (fraction * 0.55f)),
+                        topLeft = Offset(x, y),
+                        size = Size(barWidth, barHeight),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx())
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Screen 3 & 10 — "Quick Start" individual activity card (Walk, Run, Cycle).
+ */
+@Composable
+fun QuickStartCard(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(16.dp)
+            )
+            .clickable { onClick() }
+            .padding(12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = title,
+                tint = KinetraBurgundy,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = title,
+                color = if (isDark) Color.White else KinetraTextBlack,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
+
+/**
+ * Screen 3 & 10 — "Upcoming Events" mini card.
+ */
+@Composable
+fun UpcomingEventMiniCard(
+    title: String = "City Marathon 2026",
+    dateTime: String = "Dec 14, 2026 • 7:00 AM",
+    venue: String = "New Delhi",
+    onRegisterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Thumbnail
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFFFF0F4)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.DirectionsRun,
+                    contentDescription = null,
+                    tint = KinetraBurgundy,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = dateTime,
+                    color = KinetraTextMuted,
+                    fontSize = 11.sp
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = venue,
+                    color = KinetraTextMuted,
+                    fontSize = 11.sp
+                )
+            }
+
+            Button(
+                onClick = onRegisterClick,
+                shape = RoundedCornerShape(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = KinetraBurgundy,
+                    contentColor = Color.White
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.height(34.dp)
+            ) {
+                Text(
+                    text = "Register",
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Screen 3 & 10 — Floating running shoe graphic for Welcome Header.
+ */
+@Composable
+fun FloatingRunningShoeGraphic(
+    modifier: Modifier = Modifier,
+    size: Dp = 68.dp
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .rotate(-14f),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(id = R.drawable.ic_running_shoe),
+            contentDescription = "Running Shoe",
+            tint = Color.Unspecified,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+/**
+ * Screen 6 — Large circular progress ring "70% Overall Progress".
+ */
+@Composable
+fun GoalsOverallProgressRing(
+    progress: Float = 0.70f,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.size(160.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(150.dp)) {
+            val strokeWidth = 14.dp.toPx()
+            val diameter = size.minDimension - strokeWidth
+            val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
+            val arcSize = Size(diameter, diameter)
+
+            // Background track
+            drawArc(
+                color = Color(0xFFF2E6E9),
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+
+            // Progress arc in Burgundy #85002B
+            drawArc(
+                color = KinetraBurgundy,
+                startAngle = -90f,
+                sweepAngle = 360f * progress.coerceIn(0f, 1f),
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+        }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "${(progress * 100).toInt()}%",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Black,
+                color = if (KinetraTheme.colors.isDark) Color.White else KinetraTextBlack
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "Overall Progress",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = KinetraTextMuted
+            )
+        }
+    }
+}
+
+/**
+ * Screen 6 — "Weekly Goal" card: "25 / 35 km".
+ */
+@Composable
+fun WeeklyGoalMetricCard(
+    currentKm: String = "25",
+    targetKm: String = "35",
+    progress: Float = 0.71f,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(18.dp)
+    ) {
+        Column {
+            Text(
+                text = "Weekly Goal",
+                color = KinetraTextMuted,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "$currentKm / $targetKm km",
+                color = if (isDark) Color.White else KinetraTextBlack,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            ProgressTrack(
+                progress = progress,
+                height = 8.dp,
+                trackColor = if (isDark) Color(0xFF2A2D38) else Color(0xFFF2E6E9),
+                fillBrush = Brush.horizontalGradient(listOf(KinetraBurgundy, KinetraBurgundyLight)),
+                shape = RoundedCornerShape(50.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Screen 6 — Individual goal item (Run distance / Calorie burn).
+ */
+@Composable
+fun YourGoalCardItem(
+    title: String,
+    progressText: String,
+    progress: Float,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFFFF0F4)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = KinetraBurgundy,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(14.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = title,
+                        color = if (isDark) Color.White else KinetraTextBlack,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = progressText,
+                    color = KinetraTextMuted,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                ProgressTrack(
+                    progress = progress,
+                    height = 6.dp,
+                    trackColor = if (isDark) Color(0xFF2A2D38) else Color(0xFFF2E6E9),
+                    fillBrush = Brush.horizontalGradient(listOf(KinetraBurgundy, KinetraBurgundyLight)),
+                    shape = RoundedCornerShape(50.dp)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Screen 7 — Featured Challenge Hero Card ("Step Up Challenge").
+ */
+@Composable
+fun ChallengeFeaturedHeroCard(
+    title: String = "Step Up Challenge",
+    subtitle: String = "Walk 100 km this month!",
+    daysLeft: String = "12 days left",
+    onJoinClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.horizontalGradient(
+                    colors = listOf(
+                        KinetraBurgundy,
+                        Color(0xFF5E0017)
+                    )
+                )
+            )
+            .padding(20.dp)
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = subtitle,
+                        color = Color.White.copy(alpha = 0.88f),
+                        fontSize = 13.sp
+                    )
+                }
+
+                // Medal Badge
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFD49B28)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.EmojiEvents,
+                        contentDescription = "Medal",
+                        tint = Color.White,
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.Schedule,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.85f),
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = daysLeft,
+                        color = Color.White.copy(alpha = 0.90f),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Button(
+                    onClick = onJoinClick,
+                    shape = RoundedCornerShape(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = KinetraBurgundy
+                    ),
+                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 6.dp),
+                    modifier = Modifier.height(36.dp)
+                ) {
+                    Text(
+                        text = "Join",
+                        color = KinetraBurgundy,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Screen 7 — Available Challenge Item (Run 50 km, Cycle 100 km, Active Week).
+ */
+@Composable
+fun AvailableChallengeListItem(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onJoinClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFFFF0F4)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = KinetraBurgundy,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(14.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = subtitle,
+                    color = KinetraTextMuted,
+                    fontSize = 11.sp
+                )
+            }
+
+            Button(
+                onClick = onJoinClick,
+                shape = RoundedCornerShape(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = KinetraBurgundy,
+                    contentColor = Color.White
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier.height(34.dp)
+            ) {
+                Text(
+                    text = "Join",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Screen 8 — Sports Event Card with Photo, Date/Time, Venue, Register button.
+ */
+@Composable
+fun SportsEventListItem(
+    title: String,
+    dateTime: String,
+    venue: String,
+    onRegisterClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Event photo placeholder
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFFFF0F4)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.DirectionsRun,
+                    contentDescription = null,
+                    tint = KinetraBurgundy,
+                    modifier = Modifier.size(34.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(14.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.CalendarToday,
+                        contentDescription = null,
+                        tint = KinetraTextMuted,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = dateTime,
+                        color = KinetraTextMuted,
+                        fontSize = 11.sp
+                    )
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Filled.LocationOn,
+                        contentDescription = null,
+                        tint = KinetraTextMuted,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = venue,
+                        color = KinetraTextMuted,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+
+            Button(
+                onClick = onRegisterClick,
+                shape = RoundedCornerShape(50.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = KinetraBurgundy,
+                    contentColor = Color.White
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                modifier = Modifier.height(34.dp)
+            ) {
+                Text(
+                    text = "Register",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Screen 5 — Athlete Stat Card (42 Activities, 120 km Total Distance, 12 Events).
+ */
+@Composable
+fun AthleteStatCard(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+            .border(
+                1.dp,
+                if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                RoundedCornerShape(14.dp)
+            )
+            .padding(vertical = 14.dp, horizontal = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = value,
+                color = if (isDark) Color.White else KinetraTextBlack,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Black
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = label,
+                color = KinetraTextMuted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+/**
+ * Screen 5 — Profile Menu Item Row (Edit Profile, My Goals, Achievements, Notifications, Settings).
+ */
+@Composable
+fun ProfileMenuItemRow(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(vertical = 14.dp, horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = title,
+            tint = if (isDark) Color.White else KinetraTextBlack,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Text(
+            text = title,
+            color = if (isDark) Color.White else KinetraTextBlack,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = KinetraTextMuted,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+/**
+ * Screen 9 — Settings Radio Item (Light Mode, Dark Mode, System Default).
+ */
+@Composable
+fun SettingsRadioItem(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = KinetraTheme.colors.isDark
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(vertical = 12.dp, horizontal = 8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                color = if (isDark) Color.White else KinetraTextBlack,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Icon(
+                imageVector = if (selected) Icons.Filled.RadioButtonChecked else Icons.Filled.RadioButtonUnchecked,
+                contentDescription = if (selected) "Selected" else "Unselected",
+                tint = if (selected) KinetraBurgundy else KinetraTextMuted,
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }

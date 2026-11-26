@@ -187,61 +187,61 @@ fun KinetraSplashSideDecorations(modifier: Modifier = Modifier) {
         // UPPER-LEFT CORNER ACCENTS
         // -------------------------------------------------------------
 
-        // 1. Soft radial ambient maroon glow from top-left
+        // 1. Soft radial ambient burgundy glow from top-left
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0x38800020), // Deep maroon ~22% opacity
-                    Color(0x184A0012), // Darker maroon ~9% opacity
-                    Color(0x000A0A0A)  // Transparent matte black
+                    Color(0x6085002B), // Deep burgundy ~38% opacity
+                    Color(0x2826000D), // Darker burgundy ~16% opacity
+                    Color(0x000F1015)  // Transparent dark
                 ),
                 center = Offset(0f, 0f),
-                radius = w * 0.72f
+                radius = w * 0.85f
             ),
             center = Offset(0f, 0f),
-            radius = w * 0.72f
+            radius = w * 0.85f
         )
 
         // 2. Large semi-transparent angled geometric facet entering from top-left
         val upperLeftFacetPath = Path().apply {
-            moveTo(-w * 0.08f, -h * 0.04f)
-            lineTo(w * 0.52f, 0f)
-            lineTo(w * 0.26f, h * 0.19f)
-            lineTo(0f, h * 0.33f)
-            lineTo(-w * 0.08f, h * 0.22f)
+            moveTo(-w * 0.12f, -h * 0.05f)
+            lineTo(w * 0.65f, 0f)
+            lineTo(w * 0.32f, h * 0.28f)
+            lineTo(0f, h * 0.42f)
+            lineTo(-w * 0.12f, h * 0.28f)
             close()
         }
         drawPath(
             path = upperLeftFacetPath,
             brush = Brush.linearGradient(
                 colors = listOf(
-                    Color(0x40800020), // Deep maroon ~25% opacity
-                    Color(0x224A0012), // Darker maroon ~13% opacity
-                    Color(0x000A0A0A)  // Transparent matte black
+                    Color(0x8085002B), // Rich burgundy ~50% opacity
+                    Color(0x4026000D), // Dark burgundy ~25% opacity
+                    Color(0x000F1015)
                 ),
                 start = Offset(0f, 0f),
-                end = Offset(w * 0.38f, h * 0.24f)
+                end = Offset(w * 0.45f, h * 0.32f)
             )
         )
 
         // 3. Secondary subtle angled slice along top-left edge
         val upperLeftAccentPath = Path().apply {
-            moveTo(-w * 0.05f, h * 0.08f)
-            lineTo(w * 0.36f, 0f)
-            lineTo(w * 0.44f, 0f)
-            lineTo(0f, h * 0.22f)
+            moveTo(-w * 0.08f, h * 0.10f)
+            lineTo(w * 0.45f, 0f)
+            lineTo(w * 0.55f, 0f)
+            lineTo(0f, h * 0.28f)
             close()
         }
         drawPath(
             path = upperLeftAccentPath,
             brush = Brush.linearGradient(
                 colors = listOf(
-                    Color(0x26800020), // ~15% opacity
-                    Color(0x0F4A0012), // ~6% opacity
-                    Color(0x000A0A0A)
+                    Color(0x5085002B),
+                    Color(0x2026000D),
+                    Color(0x000F1015)
                 ),
                 start = Offset(0f, 0f),
-                end = Offset(w * 0.35f, h * 0.18f)
+                end = Offset(w * 0.40f, h * 0.22f)
             )
         )
 
@@ -249,61 +249,61 @@ fun KinetraSplashSideDecorations(modifier: Modifier = Modifier) {
         // LOWER-RIGHT CORNER ACCENTS
         // -------------------------------------------------------------
 
-        // 4. Soft radial ambient maroon glow from bottom-right
+        // 4. Soft radial ambient burgundy glow from bottom-right
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0x38800020), // Deep maroon ~22% opacity
-                    Color(0x184A0012), // Darker maroon ~9% opacity
-                    Color(0x000A0A0A)  // Transparent matte black
+                    Color(0x6085002B), // Deep burgundy ~38% opacity
+                    Color(0x2826000D), // Darker burgundy ~16% opacity
+                    Color(0x000F1015)
                 ),
                 center = Offset(w, h),
-                radius = w * 0.72f
+                radius = w * 0.85f
             ),
             center = Offset(w, h),
-            radius = w * 0.72f
+            radius = w * 0.85f
         )
 
         // 5. Large matching semi-transparent angled geometric facet entering from bottom-right
         val lowerRightFacetPath = Path().apply {
-            moveTo(w * 1.08f, h * 1.04f)
-            lineTo(w * 0.48f, h)
-            lineTo(w * 0.74f, h * 0.81f)
-            lineTo(w, h * 0.67f)
-            lineTo(w * 1.08f, h * 0.78f)
+            moveTo(w * 1.12f, h * 1.05f)
+            lineTo(w * 0.35f, h)
+            lineTo(w * 0.68f, h * 0.72f)
+            lineTo(w, h * 0.58f)
+            lineTo(w * 1.12f, h * 0.72f)
             close()
         }
         drawPath(
             path = lowerRightFacetPath,
             brush = Brush.linearGradient(
                 colors = listOf(
-                    Color(0x40800020), // Deep maroon ~25% opacity
-                    Color(0x2238000E), // Darker maroon ~13% opacity
-                    Color(0x000A0A0A)  // Transparent matte black
+                    Color(0x8085002B),
+                    Color(0x4026000D),
+                    Color(0x000F1015)
                 ),
                 start = Offset(w, h),
-                end = Offset(w * 0.62f, h * 0.76f)
+                end = Offset(w * 0.55f, h * 0.68f)
             )
         )
 
         // 6. Secondary subtle angled slice along bottom-right edge
         val lowerRightAccentPath = Path().apply {
-            moveTo(w * 1.05f, h * 0.92f)
-            lineTo(w * 0.64f, h)
-            lineTo(w * 0.56f, h)
-            lineTo(w, h * 0.78f)
+            moveTo(w * 1.08f, h * 0.90f)
+            lineTo(w * 0.55f, h)
+            lineTo(w * 0.45f, h)
+            lineTo(w, h * 0.72f)
             close()
         }
         drawPath(
             path = lowerRightAccentPath,
             brush = Brush.linearGradient(
                 colors = listOf(
-                    Color(0x26800020), // ~15% opacity
-                    Color(0x0F38000E), // ~6% opacity
-                    Color(0x000A0A0A)
+                    Color(0x5085002B),
+                    Color(0x2026000D),
+                    Color(0x000F1015)
                 ),
                 start = Offset(w, h),
-                end = Offset(w * 0.65f, h * 0.82f)
+                end = Offset(w * 0.60f, h * 0.78f)
             )
         )
     }

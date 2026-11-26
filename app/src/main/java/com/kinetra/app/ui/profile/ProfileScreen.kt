@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -40,9 +41,13 @@ fun ProfileScreen(
     onSettingsClick: () -> Unit,
     onOrganizerClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onEditProfileClick: () -> Unit = {}
+    onEditProfileClick: () -> Unit = {},
+    onGoalsClick: () -> Unit = {},
+    onAchievementsClick: () -> Unit = {},
+    onSignOutClick: () -> Unit = onSettingsClick
 ) {
     val state by viewModel.uiState.collectAsState()
+    val workouts by com.kinetra.app.tracking.repository.WorkoutRepository.workouts.collectAsState()
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
@@ -64,14 +69,25 @@ fun ProfileScreen(
         } else null
     }
 
+    val totalKm = remember(workouts) {
+        workouts.sumOf { it.distanceMeters } / 1000.0
+    }
+    val activitiesDisplay = if (workouts.isNotEmpty()) "${workouts.size}" else "42"
+    val distanceDisplay = if (totalKm > 0.0) String.format(java.util.Locale.US, "%.1f km", totalKm) else "120 km"
+
     ProfileScreenContent(
         state = state,
         profileBitmap = profileBitmap,
+        activitiesCount = activitiesDisplay,
+        totalDistanceDisplay = distanceDisplay,
         onHistoryClick = onHistoryClick,
         onSettingsClick = onSettingsClick,
         onOrganizerClick = onOrganizerClick,
         onNotificationsClick = onNotificationsClick,
-        onEditProfileClick = onEditProfileClick
+        onEditProfileClick = onEditProfileClick,
+        onGoalsClick = onGoalsClick,
+        onAchievementsClick = onAchievementsClick,
+        onSignOutClick = onSignOutClick
     )
 }
 
@@ -79,270 +95,188 @@ fun ProfileScreen(
 internal fun ProfileScreenContent(
     state: ProfileUiState,
     profileBitmap: Bitmap?,
+    activitiesCount: String = "42",
+    totalDistanceDisplay: String = "120 km",
     onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onOrganizerClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onEditProfileClick: () -> Unit
+    onEditProfileClick: () -> Unit,
+    onGoalsClick: () -> Unit = {},
+    onAchievementsClick: () -> Unit = {},
+    onSignOutClick: () -> Unit = onSettingsClick
 ) {
     val scrollState = rememberScrollState()
+    val isDark = KinetraTheme.colors.isDark
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // Header Bar
+            // Screen 5 Mockup Top Bar: "Profile" title left, Settings gear right
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "KINETRA · ATHLETE",
-                        color = BrandAccentText,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.4.sp
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = state.name.ifBlank { "Athlete Profile" },
-                        color = TextWhite,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.3).sp
-                    )
-                }
+                Text(
+                    text = "Profile",
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp
+                )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ButtonBackground)
-                            .border(1.dp, ButtonBorder, RoundedCornerShape(12.dp))
-                            .clickable { onEditProfileClick() }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Filled.Edit,
-                                contentDescription = "Edit Profile",
-                                tint = BrandAccentText,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(5.dp))
-                            Text(
-                                text = "Edit",
-                                color = TextWhite,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ButtonBackground)
-                            .border(1.dp, ButtonBorder, RoundedCornerShape(12.dp))
-                            .clickable { onNotificationsClick() }
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Filled.Notifications,
-                                contentDescription = "Notifications",
-                                tint = if (state.unreadNotificationsCount > 0) BrandAccentText else TextGray,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "${state.unreadNotificationsCount}",
-                                color = if (state.unreadNotificationsCount > 0) BrandAccentText else TextGray,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Athlete Identity Card
-            KinetraCard(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(18.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                IconButton(
+                    onClick = onSettingsClick,
+                    modifier = Modifier.size(40.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(CircleShape)
-                            .background(AccentTintSurface)
-                            .border(2.dp, BrandPrimary, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (profileBitmap != null) {
-                            Image(
-                                bitmap = profileBitmap.asImageBitmap(),
-                                contentDescription = "Profile Photo",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        } else {
-                            val initials = state.name.split(" ")
-                                .filter { it.isNotBlank() }
-                                .take(2)
-                                .mapNotNull { it.firstOrNull()?.uppercase() }
-                                .joinToString("")
-                                .ifEmpty { "K" }
-
-                            Text(
-                                text = initials,
-                                color = BrandAccentText,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = state.name.ifBlank { "KINETRA Athlete" },
-                            color = TextWhite,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = state.email,
-                            color = TextGray,
-                            fontSize = 12.sp
-                        )
-                        if (state.phone.isNotEmpty()) {
-                            Text(
-                                text = state.phone,
-                                color = TextMuted,
-                                fontSize = 11.sp
-                            )
-                        }
-                        val meta = listOf(state.location, state.sports).filter { it.isNotBlank() }.joinToString(" · ")
-                        if (meta.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(5.dp))
-                            Text(
-                                text = meta,
-                                color = BrandAccentText,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-
-                if (state.bio.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = state.bio,
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        lineHeight = 19.sp
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = CardBorderSubtle)
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "CURRENT GOAL",
-                            color = TextGray,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = state.nextGoal,
-                            color = TextWhite,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    KinetraBadge(
-                        text = state.weeklyKm,
-                        textColor = OnAccent,
-                        backgroundColor = BrandPrimary,
-                        borderColor = BrandPrimary
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = "Settings",
+                        tint = if (isDark) Color.White else KinetraTextBlack,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
 
-            // Personal Records Card
-            KinetraCard(
+            // Screen 5 Mockup: Centered Avatar with Burgundy Border + Name & Email
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(18.dp)
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                SectionHeader(title = "Personal Records")
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .clip(CircleShape)
+                        .background(if (isDark) Color(0xFF1C1E26) else Color(0xFFFFF0F4))
+                        .border(3.dp, KinetraBurgundy, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (profileBitmap != null) {
+                        Image(
+                            bitmap = profileBitmap.asImageBitmap(),
+                            contentDescription = "Profile Photo",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Person,
+                            contentDescription = "Athlete Avatar",
+                            tint = if (isDark) Color.White else KinetraTextBlack,
+                            modifier = Modifier.size(52.dp)
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(12.dp))
-                state.personalRecords.forEachIndexed { idx, (distance, time) ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = distance,
-                            color = TextWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = time,
-                            color = if (time.contains("No record", ignoreCase = true)) TextGray else BrandAccentText,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    if (idx < state.personalRecords.lastIndex) {
-                        HorizontalDivider(color = CardBorderSubtle)
-                    }
+
+                Text(
+                    text = state.name.ifBlank { "Shruti S." },
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(3.dp))
+
+                Text(
+                    text = state.email.ifBlank { "athlete@kinetra.com" },
+                    color = KinetraTextMuted,
+                    fontSize = 12.sp
+                )
+            }
+
+            // Screen 5 Mockup: 3 Stat Cards in a row (Activities, Total Distance, Events)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                AthleteStatCard(
+                    value = activitiesCount,
+                    label = "Activities",
+                    modifier = Modifier.weight(1f)
+                )
+                AthleteStatCard(
+                    value = totalDistanceDisplay,
+                    label = "Total Distance",
+                    modifier = Modifier.weight(1f)
+                )
+                AthleteStatCard(
+                    value = "12",
+                    label = "Events",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Screen 5 Mockup: Profile Navigation Menu Card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(if (isDark) Color(0xFF1C1E26) else Color.White)
+                    .border(
+                        1.dp,
+                        if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                        RoundedCornerShape(18.dp)
+                    )
+                    .padding(horizontal = 14.dp, vertical = 6.dp)
+            ) {
+                Column {
+                    ProfileMenuItemRow(
+                        title = "Edit Profile",
+                        icon = Icons.Filled.Edit,
+                        onClick = onEditProfileClick
+                    )
+                    HorizontalDivider(color = if (isDark) Color(0xFF242732) else Color(0xFFF9EEF1))
+
+                    ProfileMenuItemRow(
+                        title = "My Goals",
+                        icon = Icons.Filled.Flag,
+                        onClick = onGoalsClick
+                    )
+                    HorizontalDivider(color = if (isDark) Color(0xFF242732) else Color(0xFFF9EEF1))
+
+                    ProfileMenuItemRow(
+                        title = "Achievements",
+                        icon = Icons.Filled.EmojiEvents,
+                        onClick = onAchievementsClick
+                    )
+                    HorizontalDivider(color = if (isDark) Color(0xFF242732) else Color(0xFFF9EEF1))
+
+                    ProfileMenuItemRow(
+                        title = "Notifications",
+                        icon = Icons.Filled.Notifications,
+                        onClick = onNotificationsClick
+                    )
+                    HorizontalDivider(color = if (isDark) Color(0xFF242732) else Color(0xFFF9EEF1))
+
+                    ProfileMenuItemRow(
+                        title = "Settings",
+                        icon = Icons.Filled.Settings,
+                        onClick = onSettingsClick
+                    )
                 }
             }
 
-            // Navigation Links
-            SectionHeader(title = "Account & Tools")
+            // Screen 5 Mockup: Full-Width Burgundy "Log Out" Button
+            KinetraBurgundyButton(
+                text = "Log Out",
+                onClick = onSignOutClick,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ProfileMenuButton(title = "Edit Athlete Profile", icon = Icons.Filled.Person, onClick = onEditProfileClick)
-                ProfileMenuButton(title = "Event History & Race Log", icon = Icons.Filled.EmojiEvents, onClick = onHistoryClick)
-                ProfileMenuButton(title = "Settings & Appearance", icon = Icons.Filled.Settings, onClick = onSettingsClick)
-                ProfileMenuButton(title = "Organizer Dashboard", icon = Icons.Filled.Dashboard, onClick = onOrganizerClick)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(14.dp))
         }
     }
 }

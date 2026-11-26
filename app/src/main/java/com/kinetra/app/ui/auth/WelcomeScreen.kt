@@ -7,14 +7,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kinetra.app.ui.components.KinetraAppBadge
-import com.kinetra.app.ui.components.KinetraButton
-import com.kinetra.app.ui.components.KinetraOutlinedButton
+import com.kinetra.app.ui.components.KinetraBurgundyButton
+import com.kinetra.app.ui.components.KinetraLogoMark
+import com.kinetra.app.ui.components.KinetraSocialPillButton
 import com.kinetra.app.ui.theme.*
 
 @Composable
@@ -24,125 +25,156 @@ fun WelcomeScreen(
     onGoogleSignInClick: () -> Unit,
     onDemoSkip: () -> Unit
 ) {
+    val isDark = KinetraTheme.colors.isDark
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .padding(horizontal = 24.dp, vertical = 20.dp)
+            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+            .padding(horizontal = 24.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .padding(vertical = 24.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top Official Brand Identity
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier.fillMaxWidth()
             ) {
-                KinetraAppBadge(size = 64.dp, cornerRadius = 16.dp)
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Centered large Burgundy K Logo Emblem + Wordmark
+                KinetraLogoMark(
+                    size = 76.dp,
+                    tint = KinetraBurgundy
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
                     text = "KINETRA",
-                    color = TextWhite,
+                    color = if (isDark) Color.White else KinetraTextBlack,
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 5.sp
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 6.sp
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+
+                Spacer(modifier = Modifier.height(32.dp))
+
                 Text(
-                    text = "SPORTS & FITNESS",
-                    color = BrandAccentText,
-                    fontSize = 10.sp,
+                    text = "Welcome Back!",
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.5.sp
+                    letterSpacing = (-0.3).sp
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Sign in to continue your journey",
+                    color = KinetraTextMuted,
+                    fontSize = 13.sp
                 )
             }
 
-            // Center Editorial Hero
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 8.dp)
-            ) {
-                Text(
-                    text = "TRAIN WITH\nPRECISION.\nOWN EVERY MILE.",
-                    color = TextWhite,
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 40.sp,
-                    letterSpacing = (-0.5).sp
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-                Text(
-                    text = "Track walking, running and cycling with live GPS telemetry, race-day tools and performance insights.",
-                    color = TextGray,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 21.sp
-                )
-            }
-
-            // Primary & Secondary Actions
+            // Actions & Social Sign-In
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                KinetraButton(
-                    text = "Create an account",
-                    onClick = onCreateAccountClick,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                KinetraOutlinedButton(
-                    text = "Sign in",
+                KinetraBurgundyButton(
+                    text = "Sign In",
                     onClick = onSignInClick,
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                Button(
+                    onClick = onCreateAccountClick,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isDark) Color(0xFF1C1E26) else Color.White,
+                        contentColor = if (isDark) Color.White else KinetraTextBlack
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    Text(
+                        text = "Create an account",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 2.dp),
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = CardBorder)
-                    Text(text = "OR", color = TextGray, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                    HorizontalDivider(modifier = Modifier.weight(1f), color = CardBorder)
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey
+                    )
+                    Text(
+                        text = "or continue with",
+                        color = KinetraTextMuted,
+                        fontSize = 12.sp
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey
+                    )
                 }
 
-                KinetraOutlinedButton(
-                    text = "Continue with Google",
-                    onClick = onGoogleSignInClick,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    KinetraSocialPillButton(
+                        onClick = onGoogleSignInClick,
+                        isGoogle = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    KinetraSocialPillButton(
+                        onClick = onSignInClick,
+                        isGoogle = false,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = "Already on the team? Sign in",
-                    color = BrandAccentText,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .clickable { onSignInClick() }
-                )
-
-                Text(
-                    text = "Sign in with your KINETRA account to sync your personal workouts.",
-                    color = TextGray,
-                    fontSize = 11.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 4.dp)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Don't have an account? ",
+                        color = KinetraTextMuted,
+                        fontSize = 13.sp
+                    )
+                    Text(
+                        text = "Sign Up",
+                        color = KinetraBurgundy,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onCreateAccountClick() }
+                    )
+                }
             }
         }
     }

@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,171 +57,193 @@ internal fun SignInScreenContent(
     onBack: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val isDark = KinetraTheme.colors.isDark
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .padding(horizontal = 24.dp, vertical = 16.dp)
+            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+            .padding(horizontal = 24.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    KinetraBrandLockup(badgeSize = 34.dp, wordmarkSizeSp = 15f)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Spacer(modifier = Modifier.height(12.dp))
 
-                    KinetraIconButton(
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        onClick = onBack,
-                        contentDescription = "Back",
-                        size = 40.dp
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Text(
-                    text = "Back in your stride.",
-                    color = TextWhite,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.4).sp
+                // Screen 2 Mockup: Large Burgundy K Logo Emblem + Wordmark
+                KinetraLogoMark(
+                    size = 76.dp,
+                    tint = KinetraBurgundy
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Welcome back, athlete. Sign in to continue your training.",
-                    color = TextGray,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp
+                    text = "KINETRA",
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 6.sp
                 )
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                KinetraCard(
+                // Welcome Back! Heading & Subtitle
+                Text(
+                    text = "Welcome Back!",
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "Sign in to continue your journey",
+                    color = KinetraTextMuted,
+                    fontSize = 13.sp
+                )
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                // Email Address field
+                KinetraTextField(
+                    value = state.email,
+                    onValueChange = onEmailChange,
+                    label = "",
+                    placeholder = "Email Address",
+                    leadingIcon = Icons.Filled.Email,
+                    enabled = !state.isLoading,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Password field
+                KinetraTextField(
+                    value = state.password,
+                    onValueChange = onPasswordChange,
+                    label = "",
+                    placeholder = "Password",
+                    leadingIcon = Icons.Filled.Lock,
+                    isPassword = true,
+                    enabled = !state.isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Forgot Password link
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(18.dp)
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    KinetraTextField(
-                        value = state.email,
-                        onValueChange = onEmailChange,
-                        label = "Email address",
-                        placeholder = "athlete@kinetra.com",
-                        leadingIcon = Icons.Filled.Email,
-                        enabled = !state.isLoading,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    Text(
+                        text = "Forgot Password?",
+                        color = KinetraBurgundy,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { onForgotPasswordClick() }
                     )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    KinetraTextField(
-                        value = state.password,
-                        onValueChange = onPasswordChange,
-                        label = "Password",
-                        placeholder = "Enter your password",
-                        leadingIcon = Icons.Filled.Lock,
-                        isPassword = true,
-                        enabled = !state.isLoading
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Text(
-                            text = "Forgot Password?",
-                            color = BrandAccentText,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clickable { onForgotPasswordClick() }
-                        )
-                    }
                 }
 
                 if (state.errorMessage != null) {
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = state.errorMessage.orEmpty(),
                         color = AthleticRed,
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(28.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                KinetraButton(
-                    text = "Sign in",
+                // Full-width burgundy "Sign In" button
+                KinetraBurgundyButton(
+                    text = "Sign In",
                     onClick = onSignInClick,
                     enabled = !state.isLoading,
                     isLoading = state.isLoading,
                     modifier = Modifier.fillMaxWidth()
                 )
 
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // "or continue with" divider
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = "New to KINETRA? ",
-                        color = TextGray,
-                        fontSize = 14.sp
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey
                     )
-
                     Text(
-                        text = "Create an account",
-                        color = BrandAccentText,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { onCreateAccountClick() }
+                        text = "or continue with",
+                        color = KinetraTextMuted,
+                        fontSize = 12.sp
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.weight(1f),
+                        color = if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey
                     )
                 }
 
-                KinetraCard(
+                Spacer(modifier = Modifier.height(18.dp))
+
+                // Google and Apple social pill buttons
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = AccentTintSurface,
-                    borderColor = BrandPrimary.copy(alpha = 0.22f),
-                    contentPadding = PaddingValues(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Text(
-                        text = "ACCOUNT SYNC",
-                        color = BrandAccentText,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
+                    KinetraSocialPillButton(
+                        onClick = onSignInClick,
+                        isGoogle = true,
+                        modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.height(3.dp))
-                    Text(
-                        text = "Use your registered KINETRA account",
-                        color = TextWhite,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Your credentials are verified securely against the KINETRA server.",
-                        color = TextGray,
-                        fontSize = 11.sp
+                    KinetraSocialPillButton(
+                        onClick = onSignInClick,
+                        isGoogle = false,
+                        modifier = Modifier.weight(1f)
                     )
                 }
+            }
+
+            // Bottom link: Don't have an account? Sign Up
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Don't have an account? ",
+                    color = KinetraTextMuted,
+                    fontSize = 13.sp
+                )
+                Text(
+                    text = "Sign Up",
+                    color = KinetraBurgundy,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable { onCreateAccountClick() }
+                )
             }
         }
     }

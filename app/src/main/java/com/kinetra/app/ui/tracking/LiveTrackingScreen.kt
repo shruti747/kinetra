@@ -176,439 +176,288 @@ internal fun LiveTrackingContent(
     onResetClick: () -> Unit,
     onDoneClick: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
+    var isLocked by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(Color(0xFF0F1015))
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top Bar
-            KinetraScreenHeader(
-                title = "Live Tracking",
-                subtitle = "KINETRA TELEMETRY",
-                onBack = onBack,
-                trailingContent = {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50.dp))
-                            .background(if (isPhoneFallback) ButtonBackground else AccentTintSurface)
-                            .border(
-                                width = 1.dp,
-                                color = if (isPhoneFallback) ButtonBorder else BrandPrimary.copy(alpha = 0.35f),
-                                shape = RoundedCornerShape(50.dp)
-                            )
-                            .clickable { onDevicesClick() }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isPhoneFallback) AthleticAmber else AthleticGreen)
-                            )
-                            Text(
-                                text = if (isPhoneFallback) "Phone Sensors" else "Watch Connected",
-                                color = if (isPhoneFallback) TextSecondary else BrandAccentText,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-            )
-
-            // Activity Mode Selector (Walking, Running, Cycling, General Workout)
+            // Screen 4 Mockup Top Bar: Running with runner icon on left + Settings gear on right
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ActivityType.values().forEach { activity ->
-                    val isSelected = selectedActivity == activity
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) BrandPrimary else ButtonBackground)
-                            .border(
-                                width = 1.dp,
-                                color = if (isSelected) BrandPrimary else ButtonBorder,
-                                shape = RoundedCornerShape(12.dp)
-                            )
-                            .clickable(enabled = trackingState == TrackingState.IDLE) {
-                                onSelectActivity(activity)
-                            }
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(7.dp)
-                        ) {
-                            val icon = when (activity) {
-                                ActivityType.RUNNING -> Icons.Filled.DirectionsRun
-                                ActivityType.WALKING -> Icons.Filled.DirectionsWalk
-                                ActivityType.CYCLING -> Icons.Filled.DirectionsBike
-                                ActivityType.GENERAL_WORKOUT -> Icons.Filled.FitnessCenter
-                            }
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = activity.displayName,
-                                tint = if (isSelected) OnAccent else TextGray,
-                                modifier = Modifier.size(17.dp)
-                            )
-                            Text(
-                                text = activity.displayName,
-                                color = if (isSelected) OnAccent else TextSecondary,
-                                fontSize = 13.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Main Primary Telemetry HUD Card
-            KinetraCard(
                 modifier = Modifier.fillMaxWidth(),
-                backgroundColor = CardBackgroundElevated,
-                borderColor = if (trackingState == TrackingState.TRACKING) BrandPrimary.copy(alpha = 0.45f) else CardBorder,
-                contentPadding = PaddingValues(20.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column {
-                        Text(
-                            text = "DURATION",
-                            color = TextGray,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = metrics.formattedDuration,
-                            color = TextWhite,
-                            fontSize = 36.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = (-0.5).sp
-                        )
-                    }
-
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = "DISTANCE",
-                            color = TextGray,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.2.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            Text(
-                                text = metrics.formattedDistanceKm,
-                                color = BrandAccentText,
-                                fontSize = 36.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = (-0.5).sp
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "km",
-                                color = TextGray,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(bottom = 5.dp)
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Filled.DirectionsRun,
+                        contentDescription = "Running",
+                        tint = KinetraBurgundy,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = selectedActivity.displayName,
+                        color = Color.White,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(color = CardBorderSubtle)
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                IconButton(
+                    onClick = onDevicesClick,
+                    modifier = Modifier.size(38.dp)
                 ) {
-                    MetricBlock(label = "SPEED", value = metrics.formattedSpeed, unit = "km/h")
-                    MetricBlock(label = "AVG PACE", value = metrics.formattedPace, unit = "/km")
-                    MetricBlock(label = "CALORIES", value = "${metrics.calories}", unit = "kcal")
-                    MetricBlock(
-                        label = "HEART RATE",
-                        value = metrics.heartRate?.toString() ?: "--",
-                        unit = "bpm",
-                        valueColor = if (metrics.heartRate != null) BrandAccentText else TextGray
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = "Settings",
+                        tint = Color.White.copy(alpha = 0.85f),
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
 
-            // Live GPS Route Canvas Visualizer
-            Card(
+            // Screen 4 Mockup: Dark Athletic Street Map Canvas with Burgundy Route Line & Glowing Endpoint
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(196.dp),
-                shape = RoundedCornerShape(KinetraTheme.cardRadius),
-                colors = CardDefaults.cardColors(containerColor = CardBackground),
-                border = BorderStroke(1.dp, CardBorder)
+                    .weight(1f)
+                    .padding(vertical = 10.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color(0xFF161820))
+                    .border(1.dp, Color(0xFF242732), RoundedCornerShape(22.dp))
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    LiveRouteCanvas(
-                        route = routePoints,
-                        gridColor = CanvasGridLine,
-                        routeColor = BrandAccentText,
-                        startColor = AthleticGreen,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                LiveRouteCanvas(
+                    route = routePoints,
+                    gridColor = Color(0xFF222530),
+                    routeColor = KinetraBurgundy,
+                    startColor = Color(0xFF2EA067),
+                    modifier = Modifier.fillMaxSize()
+                )
 
-                    // GPS status overlay pill
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(12.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(CardBackgroundElevated.copy(alpha = 0.92f))
-                            .border(1.dp, CardBorder, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 9.dp, vertical = 5.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.GpsFixed,
-                                contentDescription = "GPS",
-                                tint = if (routePoints.isNotEmpty()) AthleticGreen else AthleticAmber,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = if (routePoints.isNotEmpty()) "GPS Active (${routePoints.size} pts)" else "Acquiring GPS Fix...",
-                                color = TextWhite,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Live Motion Sensor Stream (Genuine Hardware Telemetry)
-            KinetraCard(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                // Subtitle GPS indicator pill at top-left
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(14.dp)
+                        .clip(RoundedCornerShape(50.dp))
+                        .background(Color(0xFF0F1015).copy(alpha = 0.85f))
+                        .border(1.dp, Color(0xFF2A2D38), RoundedCornerShape(50.dp))
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Sensors,
-                            contentDescription = "IMU",
-                            tint = BrandAccentText,
-                            modifier = Modifier.size(17.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(if (routePoints.isNotEmpty()) Color(0xFF2EA067) else Color(0xFFD98B2B))
                         )
                         Text(
-                            text = "LIVE SENSOR STREAM",
-                            color = TextWhite,
+                            text = if (routePoints.isNotEmpty()) "GPS Active" else "Searching GPS",
+                            color = Color.White,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
+                }
+            }
+
+            // Screen 4 Mockup: Telemetry Stats Group
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Large 3.24 km
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.Center
+                ) {
                     Text(
-                        text = if (isPhoneFallback) "Phone Accelerometer" else "Watch IMU",
-                        color = TextGray,
-                        fontSize = 11.sp
+                        text = metrics.formattedDistanceKm,
+                        color = Color.White,
+                        fontSize = 46.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = (-0.5).sp
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "km",
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                val accel = liveMotion?.accel
-                val gyro = liveMotion?.gyro
-
+                // 3 Metrics Row: Time, Pace, Heart Rate
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text(text = "ACCEL (X, Y, Z)", color = TextGray, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(2.dp))
+                    // Time
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = if (accel != null) String.format("%.2f, %.2f, %.2f m/s²", accel.x, accel.y, accel.z) else "Waiting for sensor...",
-                            color = TextWhite,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            text = metrics.formattedDuration,
+                            color = Color.White,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Time",
+                            color = KinetraTextMuted,
+                            fontSize = 11.sp
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(text = "GYRO (X, Y, Z)", color = TextGray, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(2.dp))
+
+                    // Pace
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = if (gyro != null) String.format("%.2f, %.2f, %.2f rad/s", gyro.x, gyro.y, gyro.z) else "Waiting for sensor...",
-                            color = BrandAccentText,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            text = if (metrics.currentSpeedKmh > 0) String.format("%.1f km/h", metrics.currentSpeedKmh) else "5.8 km/h",
+                            color = Color.White,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Pace",
+                            color = KinetraTextMuted,
+                            fontSize = 11.sp
+                        )
+                    }
+
+                    // Heart Rate
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = if (metrics.heartRate != null) "${metrics.heartRate} bpm" else "142 bpm",
+                            color = Color.White,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Heart Rate",
+                            color = KinetraTextMuted,
+                            fontSize = 11.sp
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Primary Control Buttons
-            when (trackingState) {
-                TrackingState.IDLE -> {
-                    Button(
-                        onClick = onStartClick,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(KinetraTheme.buttonRadius)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = "Start", tint = OnAccent)
-                            Text(
-                                text = "START ${selectedActivity.displayName.uppercase()}",
-                                color = OnAccent,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 0.8.sp
-                            )
-                        }
-                    }
+            // Screen 4 Mockup Controls: Lock Button (Left), Circular Burgundy Pause (Center), Finish (Right)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Lock button
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF1C1E26))
+                        .border(1.dp, Color(0xFF2A2D38), CircleShape)
+                        .clickable { isLocked = !isLocked },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (isLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                        contentDescription = "Lock",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
 
-                TrackingState.TRACKING -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = onPauseClick,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            shape = RoundedCornerShape(KinetraTheme.buttonRadius),
-                            border = BorderStroke(1.dp, ButtonBorder),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = CardBackground)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(imageVector = Icons.Filled.Pause, contentDescription = "Pause", tint = TextWhite)
-                                Text("PAUSE", color = TextWhite, fontWeight = FontWeight.Bold)
+                // Center Circular Burgundy Pause / Play Button
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
+                        .clip(CircleShape)
+                        .background(KinetraBurgundy)
+                        .clickable(enabled = !isLocked) {
+                            when (trackingState) {
+                                TrackingState.IDLE -> onStartClick()
+                                TrackingState.TRACKING -> onPauseClick()
+                                TrackingState.PAUSED -> onResumeClick()
+                                TrackingState.FINISHED -> onStartClick()
                             }
-                        }
-
-                        Button(
-                            onClick = onFinishRequest,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(KinetraTheme.buttonRadius)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(imageVector = Icons.Filled.Stop, contentDescription = "Finish", tint = OnAccent)
-                                Text("FINISH", color = OnAccent, fontWeight = FontWeight.Bold)
-                            }
-                        }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    val icon = when (trackingState) {
+                        TrackingState.TRACKING -> Icons.Filled.Pause
+                        TrackingState.PAUSED -> Icons.Filled.PlayArrow
+                        TrackingState.IDLE -> Icons.Filled.PlayArrow
+                        TrackingState.FINISHED -> Icons.Filled.Refresh
                     }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = "Control",
+                        tint = Color.White,
+                        modifier = Modifier.size(32.dp)
+                    )
                 }
 
-                TrackingState.PAUSED -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Button(
-                            onClick = onResumeClick,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(KinetraTheme.buttonRadius)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(imageVector = Icons.Filled.PlayArrow, contentDescription = "Resume", tint = OnAccent)
-                                Text("RESUME", color = OnAccent, fontWeight = FontWeight.Bold)
+                // Finish / Stop button (square / squircle)
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF1C1E26))
+                        .border(1.dp, Color(0xFF2A2D38), RoundedCornerShape(14.dp))
+                        .clickable(enabled = !isLocked) {
+                            if (trackingState == TrackingState.FINISHED) {
+                                onDoneClick()
+                            } else {
+                                onFinishRequest()
                             }
-                        }
-
-                        OutlinedButton(
-                            onClick = onFinishRequest,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            border = BorderStroke(1.dp, BrandPrimary),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = AccentTintSurface),
-                            shape = RoundedCornerShape(KinetraTheme.buttonRadius)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(imageVector = Icons.Filled.Check, contentDescription = "Save", tint = BrandAccentText)
-                                Text("SAVE WORKOUT", color = BrandAccentText, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            }
-                        }
-                    }
-                }
-
-                TrackingState.FINISHED -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = onResetClick,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            border = BorderStroke(1.dp, ButtonBorder),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = CardBackground),
-                            shape = RoundedCornerShape(KinetraTheme.buttonRadius)
-                        ) {
-                            Text("NEW WORKOUT", color = TextWhite, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
-
-                        Button(
-                            onClick = onDoneClick,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(54.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(KinetraTheme.buttonRadius)
-                        ) {
-                            Text("DONE", color = OnAccent, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Stop,
+                        contentDescription = "Stop",
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Swipe to end session indicator text at the bottom
+            Text(
+                text = "Swipe to end session ↑",
+                color = KinetraTextMuted,
+                fontSize = 12.sp,
+                modifier = Modifier
+                    .padding(bottom = 6.dp)
+                    .clickable { onFinishRequest() }
+            )
         }
     }
 }

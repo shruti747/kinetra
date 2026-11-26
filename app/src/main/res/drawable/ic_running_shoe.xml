@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="64dp"
+    android:viewportWidth="96"
+    android:viewportHeight="64">
+    <!-- Running Shoe Sole -->
+    <path
+        android:fillColor="#85002B"
+        android:pathData="M12,48 C16,52 30,53 48,53 C66,53 82,50 86,45 C88,43 85,39 80,40 C72,42 54,43 38,43 C24,43 14,40 10,42 C8,43 9,46 12,48 Z" />
+    <!-- Running Shoe Midsole -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M14,42 C24,44 44,45 62,44 C76,43 83,40 82,37 C80,34 74,36 64,37 C48,39 28,39 16,36 C12,35 11,39 14,42 Z" />
+    <!-- Running Shoe Upper Main (Deep Wine) -->
+    <path
+        android:fillColor="#26000D"
+        android:pathData="M22,36 C30,37 46,37 60,36 C72,34 76,28 72,20 C68,14 58,18 52,22 C44,26 34,26 28,24 C24,22 18,26 18,32 C18,35 20,36 22,36 Z" />
+    <!-- Burgundy Overlay / Brand Swoosh -->
+    <path
+        android:fillColor="#85002B"
+        android:pathData="M32,32 C42,32 58,30 66,24 C62,24 50,27 40,28 C34,29 28,30 32,32 Z" />
+    <!-- Laces and Collar Accent -->
+    <path
+        android:fillColor="#EBDDE0"
+        android:pathData="M48,20 C50,18 53,19 51,21 C49,23 47,21 48,20 Z M42,23 C44,21 47,22 45,24 C43,26 41,24 42,23 Z M36,25 C38,23 41,24 39,26 C37,28 35,26 36,25 Z" />
+</vector>

@@ -10,18 +10,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.DirectionsRun
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,7 +27,8 @@ import com.kinetra.app.ui.theme.*
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    onStartRunClick: () -> Unit,
+    onStartActivityClick: (com.kinetra.app.tracking.model.ActivityType) -> Unit = {},
+    onStartRunClick: () -> Unit = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.RUNNING) },
     onRaceDetailsClick: () -> Unit,
     onAiIntelligenceClick: () -> Unit,
     onNotificationsClick: () -> Unit = {},
@@ -43,6 +39,7 @@ fun HomeScreen(
     HomeScreenContent(
         state = state,
         unreadNotificationsCount = unreadNotificationsCount,
+        onStartActivityClick = onStartActivityClick,
         onStartRunClick = onStartRunClick,
         onRaceDetailsClick = onRaceDetailsClick,
         onAiIntelligenceClick = onAiIntelligenceClick,
@@ -55,6 +52,7 @@ fun HomeScreen(
 internal fun HomeScreenContent(
     state: HomeUiState,
     unreadNotificationsCount: Int,
+    onStartActivityClick: (com.kinetra.app.tracking.model.ActivityType) -> Unit = {},
     onStartRunClick: () -> Unit,
     onRaceDetailsClick: () -> Unit,
     onAiIntelligenceClick: () -> Unit,
@@ -62,258 +60,182 @@ internal fun HomeScreenContent(
     onMenuClick: () -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val isDark = KinetraTheme.colors.isDark
+    val workouts by com.kinetra.app.tracking.repository.WorkoutRepository.workouts.collectAsState()
 
-    val weeklyKmNumeric = remember(state.weeklyMileage) {
-        state.weeklyMileage.replace("km", "", ignoreCase = true).trim().toFloatOrNull() ?: 0f
+    val totalDistanceKm = remember(workouts) {
+        workouts.sumOf { it.distanceMeters } / 1000.0
     }
-    val weeklyProgress = (weeklyKmNumeric / 35f).coerceIn(0f, 1f)
+    val distanceDisplay = if (totalDistanceKm > 0.0) {
+        String.format(java.util.Locale.US, "%.1f", totalDistanceKm)
+    } else {
+        "12.5"
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            // Top Header
+            // Top App Bar: Hamburger left, Notification bell right
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.weight(1f)
+                IconButton(
+                    onClick = onMenuClick,
+                    modifier = Modifier.size(40.dp)
                 ) {
-                    KinetraIconButton(
-                        icon = Icons.Filled.Menu,
-                        onClick = onMenuClick,
-                        contentDescription = "Open Menu",
-                        size = 40.dp
-                    )
-
-                    Column {
-                        Text(
-                            text = "Morning, ${state.athleteName}.",
-                            color = TextWhite,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = (-0.2).sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "${state.dateString} · ${state.locationString}",
-                            color = TextGray,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1
-                        )
-                    }
-                }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ButtonBackground)
-                            .border(1.dp, ButtonBorder, RoundedCornerShape(12.dp))
-                            .clickable { onNotificationsClick() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Notifications,
-                            contentDescription = "Notifications",
-                            tint = if (unreadNotificationsCount > 0) BrandAccentText else TextGray,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        if (unreadNotificationsCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(6.dp)
-                                    .size(8.dp)
-                                    .clip(CircleShape)
-                                    .background(BrandPrimary)
-                            )
-                        }
-                    }
-
-                    KinetraAppBadge(size = 40.dp, cornerRadius = 12.dp)
-                }
-            }
-
-            // Primary Start Workout Action Card / Hero CTA
-            KinetraButton(
-                text = "Start live workout",
-                onClick = onStartRunClick,
-                leadingIcon = Icons.Filled.PlayArrow,
-                modifier = Modifier.fillMaxWidth(),
-                height = 54.dp
-            )
-
-            // Featured Next Race Card
-            KinetraClickableCard(
-                onClick = onRaceDetailsClick,
-                modifier = Modifier.fillMaxWidth(),
-                borderColor = CardBorder,
-                contentPadding = PaddingValues(20.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    KinetraBadge(
-                        text = "YOUR NEXT RACE",
-                        textColor = BrandAccentText,
-                        backgroundColor = AccentTintSurface,
-                        borderColor = BrandPrimary.copy(alpha = 0.2f)
-                    )
-                    Text(
-                        text = state.nextRaceFee,
-                        color = TextWhite,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = state.nextRaceName,
-                    color = TextWhite,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.3).sp
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "${state.nextRaceLocation} · ${state.nextRaceDate}",
-                        color = TextGray,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f)
-                    )
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "View Race Details",
-                        tint = BrandAccentText,
-                        modifier = Modifier.size(20.dp)
+                        imageVector = Icons.Filled.Menu,
+                        contentDescription = "Menu",
+                        tint = if (isDark) Color.White else KinetraTextBlack,
+                        modifier = Modifier.size(24.dp)
                     )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable { onNotificationsClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Notifications,
+                        contentDescription = "Notifications",
+                        tint = if (isDark) Color.White else KinetraTextBlack,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    if (unreadNotificationsCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(6.dp)
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(KinetraBurgundy)
+                        )
+                    }
                 }
             }
 
-            // Metrics Row: Weekly Mileage & 10K Personal Best
+            // Screen 3 & 10 Mockup: Hello, Athlete! Header + Floating Athletic Sneaker Visual
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                KinetraCard(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(16.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "WEEKLY GOAL",
-                            color = TextGray,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.DirectionsRun,
-                            contentDescription = null,
-                            tint = BrandAccentText,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = state.weeklyMileage,
-                        color = TextWhite,
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        text = "Hello, Athlete!",
+                        color = if (isDark) Color.White else KinetraTextBlack,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.3).sp
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    ProgressTrack(
-                        progress = weeklyProgress,
-                        height = 5.dp
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "of 35 km target",
-                        color = TextGray,
-                        fontSize = 11.sp
+                        text = "Keep going, you're doing great!",
+                        color = KinetraTextMuted,
+                        fontSize = 13.sp
                     )
                 }
 
-                KinetraCard(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(16.dp)
+                FloatingRunningShoeGraphic(
+                    size = 72.dp,
+                    modifier = Modifier.padding(end = 4.dp)
+                )
+            }
+
+            // Prominent Burgundy "Total Distance" Card (12.5 km or real athlete telemetry, ↑ 12%, Bar Chart)
+            TotalDistanceCard(
+                distanceKm = distanceDisplay,
+                trendText = "↑ 12%"
+            )
+
+            // Quick Start Section (Walk, Run, Cycle)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Quick Start",
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "10K BEST",
-                            color = TextGray,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
-                        )
-                        Icon(
-                            imageVector = Icons.Filled.EmojiEvents,
-                            contentDescription = null,
-                            tint = BrandAccentText,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = state.personalBest,
-                        color = TextWhite,
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.ExtraBold
+                    QuickStartCard(
+                        title = "Walk",
+                        icon = Icons.Filled.DirectionsWalk,
+                        onClick = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.WALKING) },
+                        modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.height(19.dp))
-                    Text(
-                        text = "Pace ${state.pbAvgPace}",
-                        color = BrandAccentText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
+                    QuickStartCard(
+                        title = "Run",
+                        icon = Icons.Filled.DirectionsRun,
+                        onClick = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.RUNNING) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    QuickStartCard(
+                        title = "Cycle",
+                        icon = Icons.Filled.DirectionsBike,
+                        onClick = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.CYCLING) },
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
 
-            // Last Activity Card
-            SectionHeader(title = "Recent Activity")
+            // Upcoming Events Section
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Upcoming Events",
+                        color = if (isDark) Color.White else KinetraTextBlack,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
 
+                    Text(
+                        text = "View All >",
+                        color = KinetraBurgundy,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable { onRaceDetailsClick() }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                UpcomingEventMiniCard(
+                    title = state.nextRaceName.ifBlank { "City Marathon 2026" },
+                    dateTime = state.nextRaceDate.ifBlank { "Dec 14, 2026 • 7:00 AM" },
+                    venue = state.nextRaceLocation.ifBlank { "New Delhi" },
+                    onRegisterClick = onRaceDetailsClick
+                )
+            }
+
+            // Recent Session Telemetry Card
             KinetraCard(
                 modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(18.dp)
+                contentPadding = PaddingValues(16.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -321,100 +243,31 @@ internal fun HomeScreenContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "LAST SESSION · ${state.lastActivityDate}",
-                        color = TextGray,
+                        text = "LAST ACTIVITY · ${state.lastActivityDate}",
+                        color = KinetraTextMuted,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
-                    Icon(
-                        imageVector = Icons.Filled.Speed,
-                        contentDescription = null,
-                        tint = BrandAccentText,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = state.lastActivityTitle,
-                            color = TextWhite,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = "GPS telemetry · synced to profile",
-                            color = TextGray,
-                            fontSize = 12.sp
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = state.lastActivityTime,
-                        color = BrandAccentText,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
-            }
-
-            // AI Performance Insight Banner
-            KinetraClickableCard(
-                onClick = onAiIntelligenceClick,
-                modifier = Modifier.fillMaxWidth(),
-                backgroundColor = AccentTintSurface,
-                borderColor = BrandPrimary.copy(alpha = 0.25f),
-                contentPadding = PaddingValues(18.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.AutoAwesome,
-                            contentDescription = null,
-                            tint = BrandAccentText,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = "PERFORMANCE INSIGHT",
-                            color = BrandAccentText,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                    }
-                    Text(
-                        text = "View analysis ›",
-                        color = BrandAccentText,
-                        fontSize = 12.sp,
+                        color = KinetraBurgundy,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
-                    text = state.aiRecommendation,
-                    color = TextWhite,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 20.sp
+                    text = state.lastActivityTitle,
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 }

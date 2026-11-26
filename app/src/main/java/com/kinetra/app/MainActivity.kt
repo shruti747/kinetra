@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
         // Restore saved appearance preferences & device-local auth session before first composition
         AppearanceManager.initialize(this)
         SessionManager.initialize(this)
+        com.kinetra.app.data.RetrofitClient.initConfig(this)
 
         // Initialize wearable sensor manager & local workout repository
         WearableManager.initialize(this)

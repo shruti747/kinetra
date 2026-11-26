@@ -9,19 +9,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kinetra.app.ui.components.KinetraBadge
-import com.kinetra.app.ui.components.KinetraCard
-import com.kinetra.app.ui.components.KinetraClickableCard
-import com.kinetra.app.ui.components.SectionHeader
+import com.kinetra.app.ui.components.SportsEventListItem
 import com.kinetra.app.ui.theme.*
 
 @Composable
@@ -31,90 +31,77 @@ fun DiscoverScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val scrollState = rememberScrollState()
-    val categories = listOf("All sports", "Running", "Cycling", "Marathon", "Multisport")
+    val categories = listOf("All", "Running", "Cycling", "Others")
+    var selectedCategory by remember { mutableStateOf("All") }
+    val isDark = KinetraTheme.colors.isDark
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BackgroundDark)
+            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .verticalScroll(scrollState)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column {
-                Text(
-                    text = "KINETRA · EVENTS",
-                    color = BrandAccentText,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.4.sp
+            // Screen 8 Mockup Top Bar: Calendar icon + "Sports Events"
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CalendarMonth,
+                    contentDescription = "Events",
+                    tint = KinetraBurgundy,
+                    modifier = Modifier.size(24.dp)
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Find Your\nNext Start.",
-                    color = TextWhite,
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    lineHeight = 35.sp,
-                    letterSpacing = (-0.4).sp
+                    text = "Sports Events",
+                    color = if (isDark) Color.White else KinetraTextBlack,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
 
-            // Search Bar
+            // Screen 8 Mockup: Search Bar "Search events..."
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = { viewModel.updateSearchQuery(it) },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search events, sports, cities", color = TextGray, fontSize = 14.sp) },
+                placeholder = {
+                    Text(
+                        text = "Search events...",
+                        color = KinetraTextMuted,
+                        fontSize = 14.sp
+                    )
+                },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Filled.Search,
                         contentDescription = "Search",
-                        tint = BrandAccentText,
+                        tint = KinetraTextMuted,
                         modifier = Modifier.size(20.dp)
                     )
                 },
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BrandAccentText,
-                    unfocusedBorderColor = ButtonBorder,
-                    focusedTextColor = TextWhite,
-                    unfocusedTextColor = TextWhite,
-                    focusedContainerColor = CardBackground,
-                    unfocusedContainerColor = CardBackground,
-                    cursorColor = BrandAccentText
+                    focusedBorderColor = KinetraBurgundy,
+                    unfocusedBorderColor = if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                    focusedTextColor = if (isDark) Color.White else KinetraTextBlack,
+                    unfocusedTextColor = if (isDark) Color.White else KinetraTextBlack,
+                    focusedContainerColor = if (isDark) Color(0xFF1C1E26) else Color.White,
+                    unfocusedContainerColor = if (isDark) Color(0xFF1C1E26) else Color.White,
+                    cursorColor = KinetraBurgundy
                 ),
                 singleLine = true
             )
 
-            // Location & Date Filter Bar
-            KinetraCard(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(14.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(text = "LOCATION", color = TextGray, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(text = "London, UK", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(text = "DATE", color = TextGray, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(text = "From 16 Nov 2026", color = TextWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            // Categories horizontal scroll
+            // Screen 8 Mockup: Category filter chips (All, Running, Cycling, Others)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -122,22 +109,25 @@ fun DiscoverScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 categories.forEach { category ->
-                    val isSelected = category == state.selectedCategory
+                    val isSelected = category == selectedCategory
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(if (isSelected) BrandPrimary else CardBackground)
+                            .clip(RoundedCornerShape(50.dp))
+                            .background(
+                                if (isSelected) KinetraBurgundy else if (isDark) Color(0xFF1C1E26) else Color.White
+                            )
                             .border(
                                 width = 1.dp,
-                                color = if (isSelected) BrandPrimary else CardBorder,
-                                shape = RoundedCornerShape(20.dp)
+                                color = if (isSelected) KinetraBurgundy else if (isDark) Color(0xFF2A2D38) else KinetraBorderPinkGrey,
+                                shape = RoundedCornerShape(50.dp)
                             )
-                            .clickable { viewModel.selectCategory(category) }
-                            .padding(horizontal = 15.dp, vertical = 9.dp)
+                            .clickable { selectedCategory = category }
+                            .padding(horizontal = 18.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = category,
-                            color = if (isSelected) OnAccent else TextSecondary,
+                            color = if (isSelected) Color.White else if (isDark) Color.White else KinetraTextBlack,
                             fontSize = 13.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         )
@@ -145,67 +135,71 @@ fun DiscoverScreen(
                 }
             }
 
-            SectionHeader(title = "Featured & Upcoming Events")
-
-            state.events.filter { event ->
-                val matchesCategory = state.selectedCategory == "All sports" || event.category.equals(state.selectedCategory, ignoreCase = true)
-                val matchesQuery = event.title.contains(state.searchQuery, ignoreCase = true) || event.location.contains(state.searchQuery, ignoreCase = true)
+            // Screen 8 Mockup: Event Cards List
+            val filteredEvents = state.events.filter { event ->
+                val matchesCategory = selectedCategory == "All" ||
+                    event.category.contains(selectedCategory, ignoreCase = true) ||
+                    (selectedCategory == "Others" && !event.category.contains("Running", true) && !event.category.contains("Cycling", true))
+                val matchesQuery = event.title.contains(state.searchQuery, ignoreCase = true) ||
+                    event.location.contains(state.searchQuery, ignoreCase = true)
                 matchesCategory && matchesQuery
-            }.forEach { event ->
-                KinetraClickableCard(
-                    onClick = { onEventClick(event) },
-                    modifier = Modifier.fillMaxWidth(),
-                    borderColor = if (event.isFeatured) BrandPrimary.copy(alpha = 0.45f) else CardBorder,
-                    contentPadding = PaddingValues(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        KinetraBadge(
-                            text = event.category.uppercase(),
-                            textColor = if (event.isFeatured) OnAccent else BrandAccentText,
-                            backgroundColor = if (event.isFeatured) BrandPrimary else AccentTintSurface,
-                            borderColor = if (event.isFeatured) BrandPrimary else BrandPrimary.copy(alpha = 0.2f)
+            }
+
+            if (filteredEvents.isEmpty()) {
+                // Mockup default fallback items for City Marathon 2026 & Fitness Expo Run
+                SportsEventListItem(
+                    title = "City Marathon 2026",
+                    dateTime = "Dec 14, 2026 • 7:00 AM",
+                    venue = "New Delhi",
+                    onRegisterClick = {
+                        val first = state.events.firstOrNull() ?: EventItem(
+                            title = "City Marathon 2026",
+                            category = "Marathon",
+                            date = "Dec 14, 2026 · 7:00 AM",
+                            distance = "42.2 km",
+                            fee = "₹1,200",
+                            location = "New Delhi"
                         )
-                        Text(
-                            text = event.fee,
-                            color = TextWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        )
+                        onEventClick(first)
                     }
+                )
 
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = event.title,
-                        color = TextWhite,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = "${event.date} · ${event.distance}",
-                        color = TextSecondary,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = event.location,
-                        color = TextGray,
-                        fontSize = 12.sp
+                SportsEventListItem(
+                    title = "Fitness Expo Run",
+                    dateTime = "Jan 18, 2026 • 6:30 AM",
+                    venue = "Bangalore",
+                    onRegisterClick = {
+                        val event = state.events.getOrNull(1) ?: EventItem(
+                            title = "Fitness Expo Run",
+                            category = "Running",
+                            date = "Jan 18, 2026 · 6:30 AM",
+                            distance = "10 km",
+                            fee = "₹650",
+                            location = "Bangalore"
+                        )
+                        onEventClick(event)
+                    }
+                )
+            } else {
+                filteredEvents.forEach { event ->
+                    SportsEventListItem(
+                        title = event.title,
+                        dateTime = "${event.date} • ${event.distance}",
+                        venue = event.location,
+                        onRegisterClick = { onEventClick(event) }
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
+    }
+}
+
+@Preview(showBackground = true, name = "Sports Events - Light")
+@Composable
+private fun DiscoverScreenLightPreview() {
+    KinetraTheme(overrideSettings = AppearanceSettings(themeMode = ThemeMode.LIGHT)) {
+        DiscoverScreen(viewModel = DiscoverViewModel(), onEventClick = {})
     }
 }

@@ -6,6 +6,6 @@
     android:viewportHeight="288">
     <!-- Android 12+ SplashScreen icon: centered minimal geometric K inside the 160dp safe zone -->
     <path
-        android:fillColor="#800020"
+        android:fillColor="#85002B"
         android:pathData="M104,92 L123,92 L123,134 L158,92 L183,92 L143,144 L183,196 L158,196 L123,154 L123,196 L104,196 Z" />
 </vector>

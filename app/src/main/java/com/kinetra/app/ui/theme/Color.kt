@@ -9,19 +9,34 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
 // ==========================================
-// OFFICIAL KINETRA BRAND CONSTANTS
+// OFFICIAL KINETRA BRAND CONSTANTS (Burgundy & Blush)
 // ==========================================
-val KinetraMaroon = Color(0xFF800020)
-val KinetraMaroonDark = Color(0xFF5E0017)
-val KinetraMaroonLight = Color(0xFF9E1B3B)
+val KinetraBlushWhite = Color(0xFFFFF8FA)
+val KinetraBurgundy = Color(0xFF85002B)
+val KinetraBurgundyDark = Color(0xFF26000D)
+val KinetraBurgundyLight = Color(0xFFA31545)
+val KinetraBurgundyGlow = Color(0xFFC43862)
+val KinetraCardWhite = Color(0xFFFFFFFF)
+val KinetraCardBlush = Color(0xFFFFF2F5)
+val KinetraBorderPinkGrey = Color(0xFFF2E6E9)
+val KinetraBorderPinkSubtle = Color(0xFFF9EEF1)
+val KinetraTextBlack = Color(0xFF111111)
+val KinetraTextCharcoal = Color(0xFF222222)
+val KinetraTextMuted = Color(0xFF777777)
+val KinetraTextSubtle = Color(0xFF8E8E93)
+
+// Brand constant aliases for system-wide compatibility
+val KinetraMaroon = KinetraBurgundy
+val KinetraMaroonDark = KinetraBurgundyDark
+val KinetraMaroonLight = KinetraBurgundyLight
 val KinetraMaroonDarkAccent = Color(0xFFD65A75)
 
-val KinetraBlack = Color(0xFF0A0A0A)
-val KinetraCharcoal = Color(0xFF171717)
-val KinetraOffWhite = Color(0xFFF7F6F4)
+val KinetraBlack = Color(0xFF0F1015)
+val KinetraCharcoal = Color(0xFF1C1E26)
+val KinetraOffWhite = KinetraBlushWhite
 val KinetraWhite = Color(0xFFFFFFFF)
-val KinetraSecondaryGray = Color(0xFF777777)
-val KinetraBorderLight = Color(0xFFE7E1E2)
+val KinetraSecondaryGray = KinetraTextMuted
+val KinetraBorderLight = KinetraBorderPinkGrey
 
 /**
  * Centralized semantic color palette for KINETRA.
@@ -104,48 +119,45 @@ fun buildKinetraColors(
 
     return if (!isDark) {
         // ==========================================
-        // KINETRA LIGHT MODE — Off-white #F7F6F4, White cards, Charcoal #171717, Deep Maroon #800020
+        // KINETRA LIGHT MODE — Blush White #FFF8FA, White Cards, Burgundy #85002B, Dark Burgundy #26000D
         // ==========================================
-        val baseBg = lerp(KinetraOffWhite, tintContainer, vibrantBoost * 0.4f)
-        val baseCard = KinetraWhite
-        val baseBorder = lerp(
-            KinetraBorderLight,
-            primary,
-            if (style == VisualStyle.ENERGETIC_VIBRANT) 0.18f else 0.0f
-        )
+        val baseBg = KinetraBlushWhite
+        val baseCard = KinetraCardWhite
+        val baseElevated = KinetraCardBlush
+        val baseBorder = KinetraBorderPinkGrey
 
         KinetraColors(
             isDark = false,
             background = baseBg,
-            surface = Color(0xFFEFEDEA),
+            surface = Color(0xFFFFF0F4),
             cardBackground = baseCard,
-            cardBackgroundElevated = KinetraWhite,
-            surfaceGlass = Color(0xF0FFFFFF),
+            cardBackgroundElevated = baseElevated,
+            surfaceGlass = Color(0xF5FFF8FA),
             navigationBarBg = KinetraWhite,
             buttonBackground = baseCard,
-            accentTintSurface = tintContainer,
-            canvasGridLine = Color(0xFFEBE4E5),
+            accentTintSurface = Color(0xFFFFF0F4),
+            canvasGridLine = Color(0xFFF2E6E9),
 
             buttonBorder = baseBorder,
             cardBorder = baseBorder,
-            cardBorderSubtle = Color(0xFFF0EBEB),
+            cardBorderSubtle = KinetraBorderPinkSubtle,
             cardBorderBright = primary,
             cardBorderCyan = primary,
 
             accentPrimary = primary,
             accentSecondary = secondary,
-            accentText = accentText,
+            accentText = primary,
             accentGlow = lerp(primary, KinetraWhite, 0.15f),
             accentSoft = tintContainer,
             onAccent = onAccent,
             indicatorActive = primary,
-            indicatorInactive = KinetraBorderLight,
+            indicatorInactive = Color(0xFFEBDDE0),
 
-            textPrimary = KinetraCharcoal,
-            textSecondary = Color(0xFF454545),
-            textGray = KinetraSecondaryGray,
-            textMuted = KinetraSecondaryGray,
-            textDim = Color(0xFF666666),
+            textPrimary = KinetraTextBlack,
+            textSecondary = KinetraTextCharcoal,
+            textGray = KinetraTextMuted,
+            textMuted = KinetraTextSubtle,
+            textDim = Color(0xFF555555),
 
             athleticGreen = Color(0xFF1F7A4C),
             athleticGreenDark = Color(0xFF165B38),
@@ -156,32 +168,28 @@ fun buildKinetraColors(
         )
     } else {
         // ==========================================
-        // KINETRA DARK MODE — Matte Black #0A0A0A, Dark Charcoal cards, White text, Maroon highlights
+        // KINETRA DARK MODE — Matte Obsidian #0F1015, Elevated Charcoal #1C1E26, Burgundy #85002B Highlights
         // ==========================================
         val baseBg = KinetraBlack
-        val baseCard = lerp(Color(0xFF161616), tintContainer, vibrantBoost * 0.35f)
-        val baseElevated = lerp(Color(0xFF1E1E1E), tintContainer, vibrantBoost * 0.30f)
-        val baseBorder = lerp(
-            Color(0xFF2B2526),
-            primary,
-            if (style == VisualStyle.ENERGETIC_VIBRANT) 0.32f else 0.08f
-        )
+        val baseCard = Color(0xFF1C1E26)
+        val baseElevated = Color(0xFF242732)
+        val baseBorder = Color(0xFF2A2D38)
 
         KinetraColors(
             isDark = true,
             background = baseBg,
-            surface = Color(0xFF121212),
+            surface = Color(0xFF161820),
             cardBackground = baseCard,
             cardBackgroundElevated = baseElevated,
-            surfaceGlass = Color(0xE6161616),
-            navigationBarBg = Color(0xFF111111),
+            surfaceGlass = Color(0xE61C1E26),
+            navigationBarBg = Color(0xFF12141A),
             buttonBackground = baseCard,
-            accentTintSurface = tintContainer,
-            canvasGridLine = Color(0xFF241E1F),
+            accentTintSurface = Color(0xFF26000D),
+            canvasGridLine = Color(0xFF242732),
 
             buttonBorder = baseBorder,
             cardBorder = baseBorder,
-            cardBorderSubtle = Color(0xFF211C1D),
+            cardBorderSubtle = Color(0xFF1E212B),
             cardBorderBright = accentText,
             cardBorderCyan = accentText,
 
@@ -192,13 +200,13 @@ fun buildKinetraColors(
             accentSoft = tintContainer,
             onAccent = onAccent,
             indicatorActive = primary,
-            indicatorInactive = Color(0xFF2C2627),
+            indicatorInactive = Color(0xFF2A2D38),
 
             textPrimary = KinetraWhite,
-            textSecondary = Color(0xFFD6D2D3),
-            textGray = Color(0xFF9E9899),
-            textMuted = Color(0xFF857F80),
-            textDim = Color(0xFFA8A2A3),
+            textSecondary = Color(0xFFE4E4E7),
+            textGray = Color(0xFFA1A1AA),
+            textMuted = Color(0xFF71717A),
+            textDim = Color(0xFF9CA3AF),
 
             athleticGreen = Color(0xFF2EA067),
             athleticGreenDark = Color(0xFF1F7A4C),
