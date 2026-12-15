@@ -13,9 +13,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kinetra.app.ui.components.KinetraBurgundyButton
-import com.kinetra.app.ui.components.KinetraLogoMark
-import com.kinetra.app.ui.components.KinetraSocialPillButton
+import com.kinetra.app.ui.components.*
 import com.kinetra.app.ui.theme.*
 
 @Composable
@@ -28,17 +26,14 @@ fun WelcomeScreen(
     val isDark = KinetraTheme.colors.isDark
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
-            .padding(horizontal = 24.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(vertical = 24.dp),
+                .padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

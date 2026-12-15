@@ -2,9 +2,10 @@ package com.kinetra.app.ui.drawer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -13,6 +14,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,23 +28,22 @@ import androidx.compose.ui.unit.sp
 import com.kinetra.app.tracking.model.ActivityType
 import com.kinetra.app.tracking.model.WorkoutSession
 import com.kinetra.app.tracking.repository.WorkoutRepository
-import com.kinetra.app.ui.components.KinetraCard
-import com.kinetra.app.ui.components.KinetraScreenHeader
+import com.kinetra.app.ui.components.*
 import com.kinetra.app.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
 fun WorkoutHistoryScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onShareWorkoutClick: ((WorkoutSession) -> Unit)? = null
 ) {
     val workouts by WorkoutRepository.workouts.collectAsState()
-    val dateFormat = SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault())
+    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault()) }
+    var selectedSession by remember { mutableStateOf<WorkoutSession?>(null) }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BackgroundDark)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
@@ -104,20 +107,93 @@ fun WorkoutHistoryScreen(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(workouts) { session ->
-                        WorkoutCard(session, dateFormat.format(Date(session.startTimeMillis)))
+                    itemsIndexed(
+                        items = workouts,
+                        key = { index, item -> "${item.id}_$index" }
+                    ) { _, rawSession ->
+                        val session = WorkoutRepository.sanitizeWorkoutSession(rawSession)
+                        val formattedDate = runCatching {
+                            if (session.startTimeMillis > 0L) dateFormat.format(Date(session.startTimeMillis)) else "Date unavailable"
+                        }.getOrDefault("Date unavailable")
+
+                        WorkoutCard(
+                            session = session,
+                            dateString = formattedDate,
+                            onCardClick = { selectedSession = session },
+                            onShareClick = onShareWorkoutClick?.let { cb -> { cb(session) } }
+                        )
                     }
                     item { Spacer(modifier = Modifier.height(16.dp)) }
                 }
             }
         }
+
+        selectedSession?.let { detail ->
+            val detailDate = runCatching {
+                if (detail.startTimeMillis > 0L) dateFormat.format(Date(detail.startTimeMillis)) else "Date unavailable"
+            }.getOrDefault("Date unavailable")
+            AlertDialog(
+                onDismissRequest = { selectedSession = null },
+                title = {
+                    Text(
+                        text = detail.activityType.displayName,
+                        color = TextWhite,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(detailDate, color = TextGray, fontSize = 12.sp)
+                        Text(
+                            text = if (detail.hasDistanceMetric && detail.distanceMeters > 0.0) {
+                                "Distance: ${String.format(Locale.US, "%.2f km", detail.distanceMeters / 1000.0)}"
+                            } else {
+                                "Distance: --"
+                            },
+                            color = TextWhite,
+                            fontSize = 13.sp
+                        )
+                        Text("Duration: ${formatDuration(detail.durationSeconds)}", color = TextWhite, fontSize = 13.sp)
+                        Text("Average Pace: ${detail.averagePaceFormatted}", color = TextWhite, fontSize = 13.sp)
+                        if (detail.caloriesBurned > 0) {
+                            Text("Calories: ${detail.caloriesBurned} kcal", color = TextWhite, fontSize = 13.sp)
+                        }
+                        if (detail.averageHeartRate != null) {
+                            Text("Average HR: ${detail.averageHeartRate} bpm", color = TextWhite, fontSize = 13.sp)
+                        }
+                        Text(
+                            text = if (detail.routeCoordinates.isNotEmpty()) {
+                                "GPS Route: ${detail.routeCoordinates.size} recorded waypoints"
+                            } else {
+                                "GPS Route: No GPS route recorded for this session"
+                            },
+                            color = TextGray,
+                            fontSize = 12.sp
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { selectedSession = null }) {
+                        Text("Close", color = BrandAccentText, fontWeight = FontWeight.Bold)
+                    }
+                },
+                containerColor = CardBackground
+            )
+        }
     }
 }
 
 @Composable
-private fun WorkoutCard(session: WorkoutSession, dateString: String) {
+private fun WorkoutCard(
+    session: WorkoutSession,
+    dateString: String,
+    onCardClick: () -> Unit = {},
+    onShareClick: (() -> Unit)? = null
+) {
     KinetraCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCardClick() },
         contentPadding = PaddingValues(16.dp)
     ) {
         Row(
@@ -133,7 +209,8 @@ private fun WorkoutCard(session: WorkoutSession, dateString: String) {
                     ActivityType.RUNNING -> Icons.Filled.DirectionsRun
                     ActivityType.CYCLING -> Icons.Filled.DirectionsBike
                     ActivityType.WALKING -> Icons.Filled.DirectionsWalk
-                    ActivityType.GENERAL_WORKOUT -> Icons.Filled.FitnessCenter
+                    ActivityType.GENERAL_WORKOUT, ActivityType.INDOOR_WORKOUT -> Icons.Filled.FitnessCenter
+                    ActivityType.SWIMMING -> Icons.Filled.Pool
                 }
                 Box(
                     modifier = Modifier
@@ -157,10 +234,39 @@ private fun WorkoutCard(session: WorkoutSession, dateString: String) {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = dateString,
+                        text = "$dateString · ${when (session.sourceType) {
+                            "manual" -> "Manual Log"
+                            "health_connect_import" -> "Health Connect (${session.healthConnectSourceLabel ?: "Smartwatch"})"
+                            "wearable_import" -> session.wearableBrand.displayName
+                            else -> if (session.enrichedFromHealthConnect) {
+                                "Phone GPS + ${session.healthConnectSourceLabel ?: "Health Connect"}"
+                            } else {
+                                "Phone GPS"
+                            }
+                        }}",
                         color = TextGray,
                         fontSize = 11.sp
                     )
+                    session.plannedRouteName?.let { routeName ->
+                        Text(
+                            text = "Route: $routeName",
+                            color = BrandAccentText,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+            if (onShareClick != null && session.sourceType != "manual" && session.sourceType != "health_connect_import" && session.durationSeconds >= 30 && session.distanceMeters > 0) {
+                TextButton(onClick = onShareClick, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                    Icon(
+                        imageVector = Icons.Filled.Share,
+                        contentDescription = "Share Activity",
+                        tint = BrandAccentText,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Share", color = BrandAccentText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -173,12 +279,30 @@ private fun WorkoutCard(session: WorkoutSession, dateString: String) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            MetricColumn("DISTANCE", String.format("%.2f km", session.distanceMeters / 1000.0), BrandAccentText)
+            MetricColumn(
+                "DISTANCE",
+                if (session.hasDistanceMetric && session.distanceMeters > 0.0) {
+                    String.format(Locale.US, "%.2f km", session.distanceMeters / 1000.0)
+                } else {
+                    "--"
+                },
+                BrandAccentText
+            )
             MetricColumn("DURATION", formatDuration(session.durationSeconds), TextWhite)
             MetricColumn("PACE", session.averagePaceFormatted, TextWhite)
-            MetricColumn("CALORIES", "${session.caloriesBurned} kcal", TextSecondary)
+            if (session.caloriesBurned > 0) {
+                MetricColumn("CALORIES", "${session.caloriesBurned} kcal", TextSecondary)
+            }
+            if (session.steps != null) {
+                MetricColumn("STEPS", "${session.steps}", TextWhite)
+            }
             if (session.averageHeartRate != null) {
-                MetricColumn("AVG HR", "${session.averageHeartRate} bpm", BrandAccentText)
+                val hrText = if (session.maxHeartRate != null) {
+                    "${session.averageHeartRate} (max ${session.maxHeartRate})"
+                } else {
+                    "${session.averageHeartRate} bpm"
+                }
+                MetricColumn("AVG HR", hrText, BrandAccentText)
             }
         }
     }

@@ -112,9 +112,19 @@ fun RaceEntryScreen(
                 }
             }
 
+            state.errorMessage?.let { err ->
+                Text(
+                    text = err,
+                    color = KinetraBurgundy,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
             KinetraButton(
-                text = "Submit registration · ${state.fee}",
-                onClick = onSubmitSuccess,
+                text = if (state.isSubmittingRegistration) "Submitting..." else "Submit registration · ${state.fee}",
+                onClick = { viewModel.submitRegistration(onSubmitSuccess) },
+                enabled = acceptedWaiver && confirmedFit && !state.isSubmittingRegistration && state.status == "published",
                 modifier = Modifier.fillMaxWidth()
             )
 

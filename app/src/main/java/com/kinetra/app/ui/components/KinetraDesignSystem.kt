@@ -1015,6 +1015,27 @@ fun QuickStartCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    QuickStartCard(
+        title = title,
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = title,
+            tint = KinetraBurgundy,
+            modifier = Modifier.size(28.dp)
+        )
+    }
+}
+
+@Composable
+fun QuickStartCard(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    visualContent: @Composable () -> Unit
+) {
     val isDark = KinetraTheme.colors.isDark
     Box(
         modifier = modifier
@@ -1027,25 +1048,21 @@ fun QuickStartCard(
                 RoundedCornerShape(16.dp)
             )
             .clickable { onClick() }
-            .padding(12.dp),
+            .padding(10.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = KinetraBurgundy,
-                modifier = Modifier.size(28.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            visualContent()
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = title,
                 color = if (isDark) Color.White else KinetraTextBlack,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
             )
         }
     }

@@ -140,6 +140,18 @@ fun KinetraDrawerContent(
             )
 
             DrawerNavItem(
+                title = "Community",
+                icon = Icons.Filled.Groups,
+                isSelected = currentScreen == Screen.Community,
+                badge = "CLUBS",
+                badgeColor = BrandPrimary,
+                onClick = {
+                    onNavigate(Screen.Community)
+                    onCloseDrawer()
+                }
+            )
+
+            DrawerNavItem(
                 title = "Live Activity Tracking",
                 icon = Icons.Filled.DirectionsRun,
                 isSelected = currentScreen == Screen.LiveTracking,
@@ -147,6 +159,18 @@ fun KinetraDrawerContent(
                 badgeColor = BrandPrimary,
                 onClick = {
                     onNavigate(Screen.LiveTracking)
+                    onCloseDrawer()
+                }
+            )
+
+            DrawerNavItem(
+                title = "Route Planning",
+                icon = Icons.Filled.Map,
+                isSelected = currentScreen == Screen.RoutePlanning || currentScreen == Screen.RouteDetails,
+                badge = "MAP",
+                badgeColor = BrandPrimary,
+                onClick = {
+                    onNavigate(Screen.RoutePlanning)
                     onCloseDrawer()
                 }
             )

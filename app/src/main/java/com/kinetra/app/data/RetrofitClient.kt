@@ -125,4 +125,10 @@ object RetrofitClient {
 
     val kinetraApi: KinetraApi
         get() = getRetrofit().create(KinetraApi::class.java)
+
+    val communityApi: com.kinetra.app.community.data.CommunityApi
+        get() = getRetrofit().create(com.kinetra.app.community.data.CommunityApi::class.java)
+
+    val routeApi: com.kinetra.app.tracking.route.RouteApi
+        get() = getRetrofit().create(com.kinetra.app.tracking.route.RouteApi::class.java)
 }

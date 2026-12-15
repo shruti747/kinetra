@@ -1,0 +1,32 @@
+package com.kinetra.app.wearable.ble
+
+import java.util.UUID
+
+/**
+ * Standard Bluetooth SIG 16-bit and 128-bit Assigned Numbers for Fitness & Health Profiles.
+ */
+object BleConstants {
+    // Bluetooth Base UUID: 00000000-0000-1000-8000-00805F9B34FB
+    val HEART_RATE_SERVICE_UUID: UUID = UUID.fromString("0000180D-0000-1000-8000-00805F9B34FB")
+    val HEART_RATE_MEASUREMENT_CHAR_UUID: UUID = UUID.fromString("00002A37-0000-1000-8000-00805F9B34FB")
+    val BODY_SENSOR_LOCATION_CHAR_UUID: UUID = UUID.fromString("00002A38-0000-1000-8000-00805F9B34FB")
+
+    val BATTERY_SERVICE_UUID: UUID = UUID.fromString("0000180F-0000-1000-8000-00805F9B34FB")
+    val BATTERY_LEVEL_CHAR_UUID: UUID = UUID.fromString("00002A19-0000-1000-8000-00805F9B34FB")
+
+    val DEVICE_INFORMATION_SERVICE_UUID: UUID = UUID.fromString("0000180A-0000-1000-8000-00805F9B34FB")
+    val MANUFACTURER_NAME_CHAR_UUID: UUID = UUID.fromString("00002A29-0000-1000-8000-00805F9B34FB")
+    val MODEL_NUMBER_CHAR_UUID: UUID = UUID.fromString("00002A24-0000-1000-8000-00805F9B34FB")
+
+    val CYCLING_SPEED_CADENCE_SERVICE_UUID: UUID = UUID.fromString("00001816-0000-1000-8000-00805F9B34FB")
+    val RUNNING_SPEED_CADENCE_SERVICE_UUID: UUID = UUID.fromString("00001814-0000-1000-8000-00805F9B34FB")
+
+    // Client Characteristic Configuration Descriptor (CCCD) used to subscribe to notifications/indications
+    val CCCD_UUID: UUID = UUID.fromString("00002902-0000-1000-8000-00805F9B34FB")
+
+    // Short 16-bit UUID representations for fast scanning filter matching
+    const val HR_SERVICE_16BIT = "180d"
+    const val BATTERY_SERVICE_16BIT = "180f"
+    const val CSC_SERVICE_16BIT = "1816"
+    const val RSC_SERVICE_16BIT = "1814"
+}

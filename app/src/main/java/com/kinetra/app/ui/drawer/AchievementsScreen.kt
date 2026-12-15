@@ -11,6 +11,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,6 +23,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kinetra.app.tracking.engine.TrackingEngine
+import com.kinetra.app.tracking.repository.WorkoutRepository
 import com.kinetra.app.ui.components.KinetraBadge
 import com.kinetra.app.ui.components.KinetraCard
 import com.kinetra.app.ui.components.KinetraScreenHeader
@@ -36,13 +40,23 @@ data class BadgeItem(
 
 @Composable
 fun AchievementsScreen(onBack: () -> Unit) {
+    val workouts by WorkoutRepository.workouts.collectAsState()
+    val hasAnyActivity = workouts.isNotEmpty()
+    val maxSingleKm = workouts.maxOfOrNull { it.distanceMeters / 1000.0 } ?: 0.0
+    val totalKm = workouts.sumOf { it.distanceMeters } / 1000.0
+    val hasSub5Pace = workouts.any {
+        it.distanceMeters >= 3000.0 &&
+            it.durationSeconds > 0L &&
+            TrackingEngine.calculatePaceSecondsPerKm(it.distanceMeters, it.durationSeconds) in 1f..300f
+    }
+
     val badges = listOf(
-        BadgeItem("First Run", "Recorded your first outdoor run", Icons.Filled.DirectionsRun, true, BrandAccentText),
-        BadgeItem("5K Finisher", "Completed a continuous 5 kilometer activity", Icons.Filled.MilitaryTech, true, BrandAccentText),
-        BadgeItem("10K Legend", "Pushed through a 10K endurance distance", Icons.Filled.WorkspacePremium, true, AthleticAmber),
-        BadgeItem("7-Day Streak", "Maintained a 7-day consecutive workout streak", Icons.Filled.FlashOn, true, AthleticGreen),
-        BadgeItem("Pace Master", "Sustained sub-5:00 min/km pace for over 3 km", Icons.Filled.Speed, false, TextMuted),
-        BadgeItem("Half Marathon", "Completed a 21.1 kilometer distance", Icons.Filled.Stars, false, TextMuted)
+        BadgeItem("First Activity", "Recorded your first real GPS or watch workout", Icons.Filled.DirectionsRun, hasAnyActivity, BrandAccentText),
+        BadgeItem("5K Finisher", "Completed a continuous 5 kilometer activity", Icons.Filled.MilitaryTech, maxSingleKm >= 5.0, BrandAccentText),
+        BadgeItem("10K Endurance", "Reached 10 km in a single session or total", Icons.Filled.WorkspacePremium, totalKm >= 10.0, AthleticAmber),
+        BadgeItem("10 Sessions", "Logged 10 completed workouts", Icons.Filled.FlashOn, workouts.size >= 10, AthleticGreen),
+        BadgeItem("Pace Master", "Sustained sub-5:00 min/km pace for over 3 km", Icons.Filled.Speed, hasSub5Pace, BrandAccentText),
+        BadgeItem("Half Marathon", "Completed a 21.1 kilometer distance", Icons.Filled.Stars, maxSingleKm >= 21.1, AthleticAmber)
     )
 
     val unlockedCount = badges.count { it.isUnlocked }

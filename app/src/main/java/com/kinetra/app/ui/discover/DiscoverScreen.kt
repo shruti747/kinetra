@@ -21,7 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kinetra.app.ui.components.SportsEventListItem
+import com.kinetra.app.ui.components.*
 import com.kinetra.app.ui.theme.*
 
 @Composable
@@ -36,9 +36,7 @@ fun DiscoverScreen(
     val isDark = KinetraTheme.colors.isDark
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier

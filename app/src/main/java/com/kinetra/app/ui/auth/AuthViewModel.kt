@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kinetra.app.data.AuthRepository
 import com.kinetra.app.data.SessionManager
+import com.kinetra.app.ui.theme.AppearanceManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,6 +97,7 @@ class AuthViewModel : ViewModel() {
                             token = token,
                             expiresAt = response.expires_at
                         )
+                        AppearanceManager.syncOnLogin(context, user.id)
                         // Never keep plain-text password in memory after login
                         _uiState.value = AuthUiState(fullName = user.name)
                         onSuccess()
@@ -166,6 +168,7 @@ class AuthViewModel : ViewModel() {
                             token = token,
                             expiresAt = response.expires_at
                         )
+                        AppearanceManager.syncOnLogin(context, user.id)
                         _uiState.value = AuthUiState(fullName = user.name)
                         onSuccess()
                     } else {

@@ -11,11 +11,12 @@ import androidx.compose.ui.graphics.lerp
 // ==========================================
 // OFFICIAL KINETRA BRAND CONSTANTS (Burgundy & Blush)
 // ==========================================
+val DefaultBurgundy = Color(0xFF85002B)
+val DefaultBurgundyDark = Color(0xFF26000D)
+val DefaultBurgundyLight = Color(0xFFA31545)
+val DefaultBurgundyGlow = Color(0xFFC43862)
+
 val KinetraBlushWhite = Color(0xFFFFF8FA)
-val KinetraBurgundy = Color(0xFF85002B)
-val KinetraBurgundyDark = Color(0xFF26000D)
-val KinetraBurgundyLight = Color(0xFFA31545)
-val KinetraBurgundyGlow = Color(0xFFC43862)
 val KinetraCardWhite = Color(0xFFFFFFFF)
 val KinetraCardBlush = Color(0xFFFFF2F5)
 val KinetraBorderPinkGrey = Color(0xFFF2E6E9)
@@ -25,11 +26,17 @@ val KinetraTextCharcoal = Color(0xFF222222)
 val KinetraTextMuted = Color(0xFF777777)
 val KinetraTextSubtle = Color(0xFF8E8E93)
 
+// Dynamic brand tokens responding reactively to the active AccentPalette
+val KinetraBurgundy: Color get() = KinetraDynamicTokens.colors.accentPrimary
+val KinetraBurgundyDark: Color get() = KinetraDynamicTokens.colors.accentSecondary
+val KinetraBurgundyLight: Color get() = KinetraDynamicTokens.colors.accentGlow
+val KinetraBurgundyGlow: Color get() = KinetraDynamicTokens.colors.accentGlow
+
 // Brand constant aliases for system-wide compatibility
-val KinetraMaroon = KinetraBurgundy
-val KinetraMaroonDark = KinetraBurgundyDark
-val KinetraMaroonLight = KinetraBurgundyLight
-val KinetraMaroonDarkAccent = Color(0xFFD65A75)
+val KinetraMaroon: Color get() = KinetraDynamicTokens.colors.accentPrimary
+val KinetraMaroonDark: Color get() = KinetraDynamicTokens.colors.accentSecondary
+val KinetraMaroonLight: Color get() = KinetraDynamicTokens.colors.accentGlow
+val KinetraMaroonDarkAccent: Color get() = KinetraDynamicTokens.colors.accentSecondary
 
 val KinetraBlack = Color(0xFF0F1015)
 val KinetraCharcoal = Color(0xFF1C1E26)
@@ -129,13 +136,13 @@ fun buildKinetraColors(
         KinetraColors(
             isDark = false,
             background = baseBg,
-            surface = Color(0xFFFFF0F4),
+            surface = tintContainer,
             cardBackground = baseCard,
             cardBackgroundElevated = baseElevated,
             surfaceGlass = Color(0xF5FFF8FA),
             navigationBarBg = KinetraWhite,
             buttonBackground = baseCard,
-            accentTintSurface = Color(0xFFFFF0F4),
+            accentTintSurface = tintContainer,
             canvasGridLine = Color(0xFFF2E6E9),
 
             buttonBorder = baseBorder,

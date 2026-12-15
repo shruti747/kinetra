@@ -1,5 +1,6 @@
 package com.kinetra.app.ui.home
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,12 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kinetra.app.ui.components.*
 import com.kinetra.app.ui.theme.*
+import com.kinetra.app.wearable.healthconnect.HealthConnectManager
+import com.kinetra.app.wearable.healthconnect.HealthConnectStatus
+import com.kinetra.app.wearable.healthconnect.HealthConnectSyncState
 
 @Composable
 fun HomeScreen(
@@ -33,49 +38,70 @@ fun HomeScreen(
     onAiIntelligenceClick: () -> Unit,
     onNotificationsClick: () -> Unit = {},
     unreadNotificationsCount: Int = 0,
-    onMenuClick: () -> Unit = {}
+    onMenuClick: () -> Unit = {},
+    onCommunityClick: () -> Unit = {},
+    onRoutePlanningClick: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
+    val hcStatus by viewModel.hcStatus.collectAsState()
+    val hcSyncState by viewModel.hcSyncState.collectAsState()
+    val dailyStepGoal by viewModel.dailyStepGoal.collectAsState()
+
+    val hcPermissionLauncher = rememberLauncherForActivityResult(
+        contract = HealthConnectManager.createRequestPermissionsContract()
+    ) { granted ->
+        viewModel.handleHealthConnectPermissionResult(context, granted)
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.syncStepsIfNeeded(context)
+    }
+
     HomeScreenContent(
         state = state,
+        hcStatus = hcStatus,
+        hcSyncState = hcSyncState,
+        dailyStepGoal = dailyStepGoal,
         unreadNotificationsCount = unreadNotificationsCount,
+        onRefreshSteps = { viewModel.refreshStepsNow(context) },
+        onConnectHealthConnect = { hcPermissionLauncher.launch(HealthConnectManager.READ_PERMISSIONS) },
+        onUpdateStepGoal = { viewModel.updateDailyStepGoal(it) },
         onStartActivityClick = onStartActivityClick,
         onStartRunClick = onStartRunClick,
         onRaceDetailsClick = onRaceDetailsClick,
         onAiIntelligenceClick = onAiIntelligenceClick,
         onNotificationsClick = onNotificationsClick,
-        onMenuClick = onMenuClick
+        onMenuClick = onMenuClick,
+        onCommunityClick = onCommunityClick,
+        onRoutePlanningClick = onRoutePlanningClick
     )
 }
 
 @Composable
 internal fun HomeScreenContent(
     state: HomeUiState,
+    hcStatus: HealthConnectStatus? = null,
+    hcSyncState: HealthConnectSyncState = HealthConnectSyncState(),
+    dailyStepGoal: Int = DailyStepGoalManager.DEFAULT_DAILY_STEP_GOAL,
     unreadNotificationsCount: Int,
+    onRefreshSteps: () -> Unit = {},
+    onConnectHealthConnect: () -> Unit = {},
+    onUpdateStepGoal: (Int) -> Unit = {},
     onStartActivityClick: (com.kinetra.app.tracking.model.ActivityType) -> Unit = {},
     onStartRunClick: () -> Unit,
     onRaceDetailsClick: () -> Unit,
     onAiIntelligenceClick: () -> Unit,
     onNotificationsClick: () -> Unit,
-    onMenuClick: () -> Unit
+    onMenuClick: () -> Unit,
+    onCommunityClick: () -> Unit = {},
+    onRoutePlanningClick: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val isDark = KinetraTheme.colors.isDark
-    val workouts by com.kinetra.app.tracking.repository.WorkoutRepository.workouts.collectAsState()
-
-    val totalDistanceKm = remember(workouts) {
-        workouts.sumOf { it.distanceMeters } / 1000.0
-    }
-    val distanceDisplay = if (totalDistanceKm > 0.0) {
-        String.format(java.util.Locale.US, "%.1f", totalDistanceKm)
-    } else {
-        "12.5"
-    }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
@@ -137,7 +163,7 @@ internal fun HomeScreenContent(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Hello, Athlete!",
+                        text = "Hello ${state.athleteName} \uD83D\uDC4B",
                         color = if (isDark) Color.White else KinetraTextBlack,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
@@ -157,10 +183,14 @@ internal fun HomeScreenContent(
                 )
             }
 
-            // Prominent Burgundy "Total Distance" Card (12.5 km or real athlete telemetry, ↑ 12%, Bar Chart)
-            TotalDistanceCard(
-                distanceKm = distanceDisplay,
-                trendText = "↑ 12%"
+            // Real Daily Steps & Sunday-Saturday Weekly Progress Card
+            TotalStepsWeeklyCard(
+                hcStatus = hcStatus,
+                hcSyncState = hcSyncState,
+                dailyStepGoal = dailyStepGoal,
+                onRefreshSteps = onRefreshSteps,
+                onConnectHealthConnect = onConnectHealthConnect,
+                onUpdateGoal = onUpdateStepGoal
             )
 
             // Quick Start Section (Walk, Run, Cycle)
@@ -180,22 +210,25 @@ internal fun HomeScreenContent(
                 ) {
                     QuickStartCard(
                         title = "Walk",
-                        icon = Icons.Filled.DirectionsWalk,
                         onClick = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.WALKING) },
                         modifier = Modifier.weight(1f)
-                    )
+                    ) {
+                        AnimatedWalkingCharacter()
+                    }
                     QuickStartCard(
                         title = "Run",
-                        icon = Icons.Filled.DirectionsRun,
                         onClick = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.RUNNING) },
                         modifier = Modifier.weight(1f)
-                    )
+                    ) {
+                        AnimatedRunningCharacter()
+                    }
                     QuickStartCard(
                         title = "Cycle",
-                        icon = Icons.Filled.DirectionsBike,
                         onClick = { onStartActivityClick(com.kinetra.app.tracking.model.ActivityType.CYCLING) },
                         modifier = Modifier.weight(1f)
-                    )
+                    ) {
+                        AnimatedCyclingCharacter()
+                    }
                 }
             }
 
@@ -267,6 +300,110 @@ internal fun HomeScreenContent(
                 )
             }
 
+            // KINETRA Community Quick Card
+            KinetraClickableCard(
+                onClick = onCommunityClick,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(KinetraBurgundy.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Groups,
+                                contentDescription = "KINETRA Community",
+                                tint = KinetraBurgundy,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = "KINETRA Community",
+                                color = if (isDark) Color.White else KinetraTextBlack,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Clubs · Leaderboards · Challenges",
+                                color = KinetraTextMuted,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = KinetraBurgundy
+                    )
+                }
+            }
+
+            // Route Planning & Discovery Quick Card
+            KinetraClickableCard(
+                onClick = onRoutePlanningClick,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(KinetraBurgundy.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Map,
+                                contentDescription = "Route Planning & Discovery",
+                                tint = KinetraBurgundy,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = "Route Planning & Discovery",
+                                color = if (isDark) Color.White else KinetraTextBlack,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Map · Turn-by-Turn · Saved Routes",
+                                color = KinetraTextMuted,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = KinetraBurgundy
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(10.dp))
         }
     }
@@ -293,15 +430,18 @@ private val sampleHomePreviewState = HomeUiState(
 @Composable
 private fun HomeScreenLightPreview() {
     KinetraTheme(overrideSettings = AppearanceSettings(themeMode = ThemeMode.LIGHT)) {
-        HomeScreenContent(
-            state = sampleHomePreviewState,
-            unreadNotificationsCount = 2,
-            onStartRunClick = {},
-            onRaceDetailsClick = {},
-            onAiIntelligenceClick = {},
-            onNotificationsClick = {},
-            onMenuClick = {}
-        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            KinetraFlowingBackground()
+            HomeScreenContent(
+                state = sampleHomePreviewState,
+                unreadNotificationsCount = 2,
+                onStartRunClick = {},
+                onRaceDetailsClick = {},
+                onAiIntelligenceClick = {},
+                onNotificationsClick = {},
+                onMenuClick = {}
+            )
+        }
     }
 }
 
@@ -309,14 +449,17 @@ private fun HomeScreenLightPreview() {
 @Composable
 private fun HomeScreenDarkPreview() {
     KinetraTheme(overrideSettings = AppearanceSettings(themeMode = ThemeMode.DARK)) {
-        HomeScreenContent(
-            state = sampleHomePreviewState,
-            unreadNotificationsCount = 2,
-            onStartRunClick = {},
-            onRaceDetailsClick = {},
-            onAiIntelligenceClick = {},
-            onNotificationsClick = {},
-            onMenuClick = {}
-        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            KinetraFlowingBackground()
+            HomeScreenContent(
+                state = sampleHomePreviewState,
+                unreadNotificationsCount = 2,
+                onStartRunClick = {},
+                onRaceDetailsClick = {},
+                onAiIntelligenceClick = {},
+                onNotificationsClick = {},
+                onMenuClick = {}
+            )
+        }
     }
 }

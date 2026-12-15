@@ -34,7 +34,9 @@ import com.kinetra.app.ui.theme.*
 @Composable
 fun NotificationsScreen(
     viewModel: NotificationsViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenEvent: (Int) -> Unit = {},
+    onOpenDeepLink: (String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -49,7 +51,7 @@ fun NotificationsScreen(
                 permissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        viewModel.loadNotifications()
+        viewModel.loadNotifications(context)
     }
 
     Box(
@@ -188,6 +190,18 @@ fun NotificationsScreen(
                         NotificationCard(
                             item = item,
                             onMarkAsRead = { viewModel.markAsRead(item.id) },
+                            onOpenEvent = item.event_id?.let { eventId ->
+                                {
+                                    if (!item.is_read) viewModel.markAsRead(item.id)
+                                    onOpenEvent(eventId)
+                                }
+                            },
+                            onOpenDeepLink = item.deep_link?.takeIf { it.isNotBlank() }?.let { link ->
+                                {
+                                    if (!item.is_read) viewModel.markAsRead(item.id)
+                                    onOpenDeepLink(link)
+                                }
+                            },
                             onTestSystemNotification = {
                                 viewModel.triggerDeviceNotification(context, item)
                             }
@@ -204,6 +218,8 @@ fun NotificationsScreen(
 fun NotificationCard(
     item: NotificationItem,
     onMarkAsRead: () -> Unit,
+    onOpenEvent: (() -> Unit)? = null,
+    onOpenDeepLink: (() -> Unit)? = null,
     onTestSystemNotification: () -> Unit
 ) {
     val (categoryColor, categoryIcon) = when (item.category.lowercase()) {
@@ -215,7 +231,10 @@ fun NotificationCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { if (!item.is_read) onMarkAsRead() },
+            .clickable {
+                if (!item.is_read) onMarkAsRead()
+                if (onOpenEvent != null) onOpenEvent() else onOpenDeepLink?.invoke()
+            },
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (!item.is_read) CardBackgroundElevated else CardBackground
@@ -243,8 +262,8 @@ fun NotificationCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = item.category.uppercase(),
-                        color = categoryColor,
+                        text = if (item.notification_type == "nearby_event") "NEARBY EVENT" else item.category.uppercase(),
+                        color = if (item.notification_type == "nearby_event") BrandAccentText else categoryColor,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -280,6 +299,19 @@ fun NotificationCard(
                 fontSize = 13.sp,
                 lineHeight = 19.sp
             )
+
+            if (onOpenEvent != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    KinetraOutlinedButton(
+                        text = "View Event & Register",
+                        onClick = onOpenEvent,
+                        height = 36.dp
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

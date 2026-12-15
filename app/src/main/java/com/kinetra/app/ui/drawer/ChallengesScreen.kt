@@ -1,13 +1,14 @@
 package com.kinetra.app.ui.drawer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsBike
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.DirectionsBike
-import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,18 +19,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kinetra.app.community.ui.CommunityChallengeCard
+import com.kinetra.app.community.ui.CommunityViewModel
 import com.kinetra.app.ui.components.*
 import com.kinetra.app.ui.theme.*
 
 @Composable
-fun ChallengesScreen(onBack: () -> Unit) {
+fun ChallengesScreen(
+    onBack: () -> Unit,
+    communityViewModel: CommunityViewModel? = null,
+    onOpenChallengeDetails: (Int) -> Unit = {},
+    onOpenCommunityChallenges: () -> Unit = {}
+) {
     val scrollState = rememberScrollState()
     val isDark = KinetraTheme.colors.isDark
+    val communityState = communityViewModel?.uiState?.collectAsState()?.value
+
+    LaunchedEffect(communityViewModel) {
+        communityViewModel?.loadChallenges()
+    }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
@@ -59,52 +70,87 @@ fun ChallengesScreen(onBack: () -> Unit) {
                 )
             }
 
-            // Screen 7 Mockup: Featured Hero Card ("Step Up Challenge")
+            val liveChallenges = communityState?.challenges.orEmpty()
+            val featured = liveChallenges.firstOrNull()
+
+            // Screen 7 Mockup: Featured Hero Card ("Step Up Challenge" or live featured challenge)
             ChallengeFeaturedHeroCard(
-                title = "Step Up Challenge",
-                subtitle = "Walk 100 km this month!",
-                daysLeft = "12 days left",
-                onJoinClick = { }
+                title = featured?.title ?: "Step Up Challenge",
+                subtitle = featured?.description ?: "Walk 100 km this month!",
+                daysLeft = featured?.let { "${it.days_remaining} days left" } ?: "12 days left",
+                onJoinClick = {
+                    if (featured != null && communityViewModel != null) {
+                        if (featured.is_joined) onOpenChallengeDetails(featured.id)
+                        else communityViewModel.joinOrLeaveChallenge(featured.id, "join")
+                    } else {
+                        onOpenCommunityChallenges()
+                    }
+                }
             )
 
             // Screen 7 Mockup: "Available Challenges" Section
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "Available Challenges",
-                    color = if (isDark) Color.White else KinetraTextBlack,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Available Challenges",
+                        color = if (isDark) Color.White else KinetraTextBlack,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (communityViewModel != null) {
+                        Text(
+                            text = "Community >",
+                            color = KinetraBurgundy,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable { onOpenCommunityChallenges() }
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Run 50 km
-                AvailableChallengeListItem(
-                    title = "Run 50 km",
-                    subtitle = "Complete a total of 50 km",
-                    icon = Icons.Filled.DirectionsRun,
-                    onJoinClick = { }
-                )
+                if (liveChallenges.isNotEmpty() && communityViewModel != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        liveChallenges.forEach { ch ->
+                            CommunityChallengeCard(
+                                challenge = ch,
+                                onOpenDetails = { onOpenChallengeDetails(ch.id) },
+                                onJoinClick = { communityViewModel.joinOrLeaveChallenge(ch.id, "join") }
+                            )
+                        }
+                    }
+                } else {
+                    // Fallback preview items when rendered standalone in @Preview
+                    AvailableChallengeListItem(
+                        title = "Run 50 km",
+                        subtitle = "Complete a total of 50 km",
+                        icon = Icons.AutoMirrored.Filled.DirectionsRun,
+                        onJoinClick = onOpenCommunityChallenges
+                    )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                // Cycle 100 km
-                AvailableChallengeListItem(
-                    title = "Cycle 100 km",
-                    subtitle = "Ride 100 km this month",
-                    icon = Icons.Filled.DirectionsBike,
-                    onJoinClick = { }
-                )
+                    AvailableChallengeListItem(
+                        title = "Cycle 100 km",
+                        subtitle = "Ride 100 km this month",
+                        icon = Icons.AutoMirrored.Filled.DirectionsBike,
+                        onJoinClick = onOpenCommunityChallenges
+                    )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                // Active Week
-                AvailableChallengeListItem(
-                    title = "Active Week",
-                    subtitle = "Log activity for 5 days",
-                    icon = Icons.Filled.CalendarMonth,
-                    onJoinClick = { }
-                )
+                    AvailableChallengeListItem(
+                        title = "Active Week",
+                        subtitle = "Log activity for 5 days",
+                        icon = Icons.Filled.CalendarMonth,
+                        onJoinClick = onOpenCommunityChallenges
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))

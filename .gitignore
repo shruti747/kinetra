@@ -11,3 +11,32 @@ local.properties
 .idea/deviceStreaming.xml
 .idea/shelf/
 *.iml
+
+# Environment and Python virtual environments
+.env
+.env.local
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# Environment secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build artifacts
+app/release/
+app/build/
+
+# Local IDE files
+.idea/deviceManager.xml
+.idea/deploymentTargetSelector.xml
+
+# Kotlin temporary errors
+.kotlin/errors/
+
+# Python temporary files
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]

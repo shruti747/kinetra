@@ -13,6 +13,8 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,8 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kinetra.app.tracking.repository.WorkoutRepository
 import com.kinetra.app.ui.components.*
 import com.kinetra.app.ui.theme.*
+import java.util.Locale
 
 @Composable
 fun MyGoalsScreen(
@@ -31,11 +35,16 @@ fun MyGoalsScreen(
 ) {
     val scrollState = rememberScrollState()
     val isDark = KinetraTheme.colors.isDark
+    val workouts by WorkoutRepository.workouts.collectAsState()
+    val weekAgo = System.currentTimeMillis() - 7L * 24L * 60L * 60L * 1000L
+    val weeklyKm = workouts
+        .filter { it.endTimeMillis >= weekAgo || it.startTimeMillis >= weekAgo }
+        .sumOf { it.distanceMeters } / 1000.0
+    val targetKm = 35.0
+    val progress = (weeklyKm / targetKm).toFloat().coerceIn(0f, 1f)
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
@@ -87,7 +96,7 @@ fun MyGoalsScreen(
                 }
             }
 
-            // Screen 6 Mockup: Circular Progress Ring ("70% Overall Progress")
+            // Circular Progress Ring computed from real logged distance
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -95,15 +104,15 @@ fun MyGoalsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 GoalsOverallProgressRing(
-                    progress = 0.70f
+                    progress = progress
                 )
             }
 
-            // Screen 6 Mockup: Weekly Goal Card (25 / 35 km)
+            // Weekly Goal Card computed from real 7-day activities
             WeeklyGoalMetricCard(
-                currentKm = "25",
+                currentKm = String.format(Locale.US, "%.1f", weeklyKm),
                 targetKm = "35",
-                progress = 0.71f
+                progress = progress
             )
 
             // Screen 6 Mockup: Your Goals Section

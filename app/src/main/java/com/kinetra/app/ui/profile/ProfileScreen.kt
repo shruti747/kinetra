@@ -44,6 +44,7 @@ fun ProfileScreen(
     onEditProfileClick: () -> Unit = {},
     onGoalsClick: () -> Unit = {},
     onAchievementsClick: () -> Unit = {},
+    onCommunityClick: () -> Unit = {},
     onSignOutClick: () -> Unit = onSettingsClick
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -87,6 +88,7 @@ fun ProfileScreen(
         onEditProfileClick = onEditProfileClick,
         onGoalsClick = onGoalsClick,
         onAchievementsClick = onAchievementsClick,
+        onCommunityClick = onCommunityClick,
         onSignOutClick = onSignOutClick
     )
 }
@@ -104,15 +106,14 @@ internal fun ProfileScreenContent(
     onEditProfileClick: () -> Unit,
     onGoalsClick: () -> Unit = {},
     onAchievementsClick: () -> Unit = {},
+    onCommunityClick: () -> Unit = {},
     onSignOutClick: () -> Unit = onSettingsClick
 ) {
     val scrollState = rememberScrollState()
     val isDark = KinetraTheme.colors.isDark
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (isDark) Color(0xFF0F1015) else KinetraBlushWhite)
+        modifier = Modifier.fillMaxSize()
     ) {
         Column(
             modifier = Modifier
@@ -251,6 +252,13 @@ internal fun ProfileScreenContent(
                         title = "Achievements",
                         icon = Icons.Filled.EmojiEvents,
                         onClick = onAchievementsClick
+                    )
+                    HorizontalDivider(color = if (isDark) Color(0xFF242732) else Color(0xFFF9EEF1))
+
+                    ProfileMenuItemRow(
+                        title = "Community & Clubs",
+                        icon = Icons.Filled.Groups,
+                        onClick = onCommunityClick
                     )
                     HorizontalDivider(color = if (isDark) Color(0xFF242732) else Color(0xFFF9EEF1))
 

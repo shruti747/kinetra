@@ -39,11 +39,35 @@ fun RaceDayScreen(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val statusBadge = when {
+                state.isRegistered -> "REGISTERED"
+                state.status == "cancelled" -> "CANCELLED"
+                state.status == "closed" -> "REGISTRATION CLOSED"
+                state.status == "draft" -> "UNPUBLISHED"
+                else -> "ENTRIES OPEN"
+            }
+
             KinetraScreenHeader(
                 title = state.raceTitle,
-                subtitle = "RUNNING · ENTRIES OPEN",
+                subtitle = "${state.sport} · $statusBadge",
                 onBack = onBack
             )
+
+            if (state.isLoadingEvent) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = BrandPrimary
+                )
+            }
+
+            state.errorMessage?.let { err ->
+                Text(
+                    text = err,
+                    color = KinetraBurgundy,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
 
             KinetraCard(
                 modifier = Modifier.fillMaxWidth(),
@@ -76,16 +100,44 @@ fun RaceDayScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Elevation Gain", color = TextGray, fontSize = 13.sp)
-                    Text(text = state.elevation, color = TextWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "Distance", color = TextGray, fontSize = 13.sp)
+                    Text(text = state.distance, color = TextWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(text = "Entry Fee", color = TextGray, fontSize = 13.sp)
+                    Text(text = state.fee, color = TextWhite, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
-            KinetraButton(
-                text = "Register · ${state.fee}",
-                onClick = onRegisterClick,
-                modifier = Modifier.fillMaxWidth()
-            )
+            when {
+                state.isRegistered -> {
+                    KinetraButton(
+                        text = "Already Registered (${state.registrationReference})",
+                        onClick = {},
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                state.status != "published" -> {
+                    KinetraButton(
+                        text = if (state.status == "cancelled") "Event Cancelled" else "Registration Closed",
+                        onClick = {},
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                else -> {
+                    KinetraButton(
+                        text = "Register Now · ${state.fee}",
+                        onClick = onRegisterClick,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
         }
