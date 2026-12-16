@@ -1,0 +1,19 @@
+name: Web Selenium Tests
+on: [push, pull_request]
+jobs:
+  web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install web-app & build
+        working-directory: web-app
+        run: npm ci && npm run typecheck && npm run build
+      - name: Install testing dependencies
+        working-directory: testing
+        run: npm ci --omit=optional
+      - name: Run Selenium & Accessibility suites
+        working-directory: testing
+        run: npm run verify:inventory && npm run test:web

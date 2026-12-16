@@ -1,0 +1,22 @@
+name: Full KINETRA QA Regression
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  full-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify Test Inventory (>= 400 cases)
+        working-directory: testing
+        run: npm ci --omit=optional && npm run verify:inventory
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetra-qa-reports
+          path: testing/reports/

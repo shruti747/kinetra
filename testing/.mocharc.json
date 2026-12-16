@@ -1,0 +1,7 @@
+{
+  "timeout": 20000,
+  "color": true,
+  "reporter": "spec",
+  "recursive": true,
+  "exit": true
+}

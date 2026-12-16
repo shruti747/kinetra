@@ -1,0 +1,18 @@
+name: Backend API & DB Tests
+on: [push, pull_request]
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: PHP Syntax Lint
+        run: find kinetra-backend -name "*.php" -print0 | xargs -0 -n1 php -l
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify Testing Inventory
+        working-directory: testing
+        run: npm ci --omit=optional && npm run verify:inventory
